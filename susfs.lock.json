@@ -65,7 +65,7 @@
       "driver_patches": [
         {
           "path": "patches/driver-sukisu-419-compat.patch",
-          "sha256": "48638ca56db62475a866de8e2712193ad670e31767b17529b4023faf35e1bcd2"
+          "sha256": "013919b26a8dff6704acf8b4bacffdd3894492d3057c7915242ba3e7cd25d91f"
         }
       ]
     },
