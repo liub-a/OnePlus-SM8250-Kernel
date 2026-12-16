@@ -4,21 +4,32 @@
 
 按固定提交浅取，并通过 blob 过滤和稀疏检出获取指定目录。首次执行编译器前，用磁盘文件、可执行位和符号链接重算 Git 目录树，与锁表及检出提交逐项核对；不回退到系统 Clang。打包再次核对 `reports/toolchain.json`，将来源与 Git 身份写入清单。这不是下载归档的 SHA-256，也不是独立签名证明。离线测试用临时 Git 仓库，不代表 AOSP 实际拉取、完整编译或设备启动通过。
 
-## CI
+## CI 与工作流触发说明
 
-推送 main 的构建相关文件仅执行 Bash 语法检查及 Python 打包单元测试。完整内核编译必须手动触发，并通过预检后才开始，避免消耗无关 CI 资源。标准基线工作流最终配置须包含 ARM64/KONA，且不含 KernelSU；KernelSU + SUSFS 工作流按对应锁表校验驱动与补丁配置。编译和打包输出包含源码版本、最终配置、日志、校验和及两个 ZIP。
+推送 `main` 分支的构建相关文件仅自动执行 `preflight`（Bash 语法检查、锁表/补丁校验及 Python 打包单元测试，不执行内核编译），避免消耗无关 CI 资源。**完整内核编译必须手动触发 `workflow_dispatch`**，通过预检后才开始编译，输出包含源码版本、最终配置、日志、校验和及两个 ZIP：
 
-- Raw: 普通归档，不可刷入，Image 不是 boot.img。
+- Raw: 普通归档，不可刷入，`Image` 不是 `boot.img`。
 - AK3 TEST: 使用固定 AnyKernel3 提交、启用机型检查、仅替换标准内核、不主动修改 vbmeta 标志。不包含示例 ramdisk、patch、modules；仅为编译测试候选，未验证 ROM/boot/vendor 模块兼容性，不应直接刷入生产手机。
 
-机型候选为 instantnoodle、instantnoodlep、kebab、lemonades。打包测试使用合成文件验证格式和失败路径，不代表实际内核已经编译或设备已经启动。工作流不创建 Release、不自动刷机。
+机型候选为 `instantnoodle`、`instantnoodlep`、`kebab`、`lemonades`。打包测试使用合成文件验证格式和失败路径，不代表实际内核已经编译或设备已经启动。工作流不创建 Release、不自动刷机。
+
+### 各个 GitHub Actions 工作流与参数
+
+网页端触发方式：打开仓库 **Actions** → 左侧选择对应工作流 → 点击 **Run workflow** → 保持分支 `main` → 选择 `driver` 参数（如适用）→ 确认运行。
+
+| 工作流文件 / 名称 | 用途 | 参数（`inputs`）与默认值 | CLI 触发示例（`gh`） |
+|---|---|---|---|
+| `.github/workflows/standard-kernel.yml`<br>（`Standard kernel compile and package`） | 标准 LineageOS 24.0 对照基线（不含 KernelSU / SUSFS） | 无参数 | `gh workflow run standard-kernel.yml --ref main` |
+| `.github/workflows/susfs-kernel.yml`<br>（`KernelSU + SUSFS compile and package`） | KernelSU + SUSFS `v2.1.0` 稳态线 | `driver`（必填，默认 `resukisu`）：<br>- `resukisu`：BakaSU/ReSukiSU `v4.2.0-rc3` + SUSFS `v2.1.0`<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.1.0`<br>- `ksun_legacy`：KernelSU-Next-Legacy（不含 SUSFS）<br>- `all`：同时编译以上 3 个变体 | `gh workflow run susfs-kernel.yml --ref main -f driver=resukisu` |
+| `.github/workflows/susfs-v24-kernel.yml`<br>（`KernelSU + SUSFS v2.4.0 compile and package`） | KernelSU + SUSFS `v2.4.0`（含 4.19 `selinux_hide` 与 `priority_uid_filter` 移植线） | `driver`（必填，默认 `all`）：<br>- `resukisu_main`：BakaSU `main@963810b7` + SUSFS `v2.4.0`（推荐）<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.4.0`<br>- `all`：同时编译以上 2 个变体 | `gh workflow run susfs-v24-kernel.yml --ref main -f driver=resukisu_main` |
 
 ## KernelSU + SUSFS 工作流与真机测试状态
 
 除标准对照基线外，仓库另提供两套独立的 KernelSU + SUSFS 编译工作流（均固定 Linux 4.19.325 + Clang r547379）：
 
 - `susfs-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches/`）：SUSFS `v2.1.0` 稳态线。
-- `susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：SUSFS `v2.4.0`（含 4.19 `selinux_hide` 与 `priority_uid_filter` 移植线）。
+- `susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
+- 关于内核层可解决哪些风控/环境检测以及与用户态模块、ROM、硬件的边界，详见 [docs/detection-capabilities.md](docs/detection-capabilities.md)。
 
 > **品牌更名说明**：上游 `ReSukiSU/ReSukiSU` 已正式更名为 [`Baka-SU/BakaSU`](https://github.com/Baka-SU/BakaSU)（包名仍为 `com.resukisu.resukisu`，官方发布签名不变；仓库驱动键沿用 `resukisu` / `resukisu_main` 以保持工作流兼容）。
 
@@ -27,7 +38,7 @@
 | 工作流 / 驱动键 | 驱动与 SUSFS 版本 | 对应 Manager 版本 / 包名 / UAPI | Manager 获取来源 | 真机测试状态 |
 |---|---|---|---|---|
 | `susfs-kernel.yml` / `resukisu` | **BakaSU（原 ReSukiSU `v4.2.0-rc3@239e1e88`）+ SUSFS `v2.1.0`** | `ReSukiSU v4.2.0-rc3`（`versionCode: 35171`、`uapi: 4`、`com.resukisu.resukisu`，仓库内置 `managers/ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk`） | [Releases `v4.2.0-rc3`](https://github.com/Baka-SU/BakaSU/releases/tag/v4.2.0-rc3) | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0） |
-| `susfs-v24-kernel.yml` / `resukisu_main` | **BakaSU（`main@963810b7`）+ SUSFS `v2.4.0`（含 4.19 `selinux_hide`）** | `BakaSU v4.2.0-rc3-963810b7`（`versionCode: 35309`、`uapi: 6`、`com.resukisu.resukisu`，仓库内置 `managers/BakaSU_v4.2.0-rc3_35309-arm64-v8a-release.apk`；**不可与 `uapi: 4` 旧版 `ksud` 混用**） | [Actions Run `49481745458`](https://github.com/Baka-SU/BakaSU/actions/runs/49481745458)（已归档至 `managers/`） | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0，含 `selinux_hide` 与全栈模块；`c21cc3f` 的 4.19 修复待编译完成后复测） |
+| `susfs-v24-kernel.yml` / `resukisu_main` | **BakaSU（`main@963810b7`）+ SUSFS `v2.4.0`（含 4.19 `selinux_hide`）** | `BakaSU v4.2.0-rc3-963810b7`（`versionCode: 35309`、`uapi: 6`、`com.resukisu.resukisu`，仓库内置 `managers/BakaSU_v4.2.0-rc3_35309-arm64-v8a-release.apk`；**不可与 `uapi: 4` 旧版 `ksud` 混用**） | [Actions Run `49481745458`](https://github.com/Baka-SU/BakaSU/actions/runs/49481745458)（已归档至 `managers/`） | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0，含 4.19 `selinux_hide`、`priority_uid_filter` 修复、`adbroot` / `shell -> su` 隐藏及全栈模块） |
 | `susfs-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.1.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`；不兼容旧 `com.sukisu.ultra`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
 | `susfs-kernel.yml` / `ksun_legacy` | KernelSU-Next-Legacy（`legacy@e5f5ec99`，不含 SUSFS） | `KernelSU-Next v3.4.2`（`versionCode: 33355`、`com.rifsxd.ksunext`，仓库内置 `managers/KernelSU_Next_v3.4.2_33355-release.apk`） | [KernelSU-Next Releases `v3.4.2`](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | **未真机测试**（仅 CI 编译通过） |
 | `susfs-v24-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.4.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
