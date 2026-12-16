@@ -1,0 +1,63 @@
+name: Standard kernel compile and package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/standard-kernel.yml'
+      - 'sources.lock.json'
+      - 'scripts/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standard-kernel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scripts and package unit tests
+        run: |
+          bash -n scripts/build-standard.sh
+          bash -n scripts/package-standard.sh
+          python3 -m unittest discover -s tests -v
+          python3 scripts/package_kernel.py lock kernel.commit
+
+  compile:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex build-essential libssl-dev libelf-dev libncurses-dev gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi lz4 liblz4-dev cpio
+      - name: Compile standard kernel
+        run: bash scripts/build-standard.sh
+      - name: Package verified compile output
+        run: bash scripts/package-standard.sh
+      - name: Upload test packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: SM8250-standard-test-not-boot-validated
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standard-kernel-diagnostics
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 7

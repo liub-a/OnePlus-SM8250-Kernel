@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "kernel": {
+    "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",
+    "branch": "lineage-24.0",
+    "commit": "9a15643e7397578ccbc356a20e9cc25c02e114f6",
+    "version": "4.19.325",
+    "defconfigs": [
+      "vendor/kona-perf_defconfig",
+      "vendor/oplus.config"
+    ]
+  },
+  "toolchain": {
+    "clang": "clang-r547379"
+  },
+  "anykernel3": {
+    "repository": "https://github.com/osm0sis/AnyKernel3.git",
+    "commit": "41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1"
+  },
+  "devices": [
+    "instantnoodle",
+    "instantnoodlep",
+    "kebab",
+    "lemonades"
+  ]
+}

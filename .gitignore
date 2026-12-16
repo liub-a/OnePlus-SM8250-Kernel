@@ -1,0 +1,9 @@
+.build/
+dist/
+reports/
+.mcp/
+.agents/
+.claude/
+__pycache__/
+# Historical research remains local; not needed for public baseline CI.
+history/
