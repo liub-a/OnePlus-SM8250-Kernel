@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "kernel": {
+    "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",
+    "branch": "lineage-24.0",
+    "commit": "9a15643e7397578ccbc356a20e9cc25c02e114f6",
+    "version": "4.19.325",
+    "defconfigs": [
+      "vendor/kona-perf_defconfig",
+      "vendor/oplus.config"
+    ]
+  },
+  "toolchain": {
+    "repository": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+    "commit": "70a12c4fe88940ab2b0e6d763492dffa2f07e15a",
+    "clang": "clang-r547379",
+    "tree": "a86cb6592a29d53254d3a88ff2d8282233a273e2"
+  },
+  "anykernel3": {
+    "repository": "https://github.com/osm0sis/AnyKernel3.git",
+    "commit": "41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1"
+  },
+  "devices": [
+    "instantnoodle",
+    "instantnoodlep",
+    "kebab",
+    "lemonades"
+  ],
+  "susfs": {
+    "version": "v2.1.0",
+    "patches": [
+      {
+        "path": "patches/01-susfs-v210-419-lineage24-sm8250.patch",
+        "sha256": "f698e802477cb02c23cb40b72eeffa5574cde9804827005c60e54050deb315f6"
+      },
+      {
+        "path": "patches/02-susfs-v210-driver-compat.patch",
+        "sha256": "5caba36c2a2cf8534b1a1219920b0f0291e8e35b8a4e0e09a82fa52977d4a138"
+      },
+      {
+        "path": "patches/03-ksu-susfs-inline-hooks-419.patch",
+        "sha256": "a94d7a661ac01d546aabc096d6832ed369e17d16ac3f465e8457ffff109b2e4c"
+      }
+    ]
+  },
+  "drivers": {
+    "resukisu": {
+      "name": "ReSukiSU",
+      "repository": "https://github.com/ReSukiSU/ReSukiSU.git",
+      "ref": "v4.2.0-rc3",
+      "commit": "239e1e8871b8fcd51a6e5b3002e0ba522fdd99fb",
+      "dir": "KernelSU",
+      "susfs": true,
+      "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases"
+    },
+    "sukisu": {
+      "name": "SukiSU-Ultra",
+      "repository": "https://github.com/SukiSU-Ultra/SukiSU-Ultra.git",
+      "ref": "builtin",
+      "commit": "4bec532dd447e2852aa8932afa768255350c103a",
+      "dir": "KernelSU",
+      "susfs": true,
+      "manager_url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases"
+    },
+    "ksun_legacy": {
+      "name": "KernelSU-Next-Legacy",
+      "repository": "https://github.com/KernelSU-Next/KernelSU-Next.git",
+      "ref": "legacy",
+      "commit": "e5f5ec998de88b9fc43c62cff8f7ae12d3f4800a",
+      "dir": "KernelSU-Next",
+      "susfs": false,
+      "manager_url": "https://github.com/KernelSU-Next/KernelSU-Next/releases"
+    }
+  }
+}
