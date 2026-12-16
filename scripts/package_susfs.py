@@ -27,6 +27,16 @@ SUSFS_REQUIRED_CONFIG = (
 )
 KSUN_LEGACY_REQUIRED_CONFIG = ("CONFIG_KSU_SYSCALL_TABLE_HOOK=y",)
 DEVICE_NAMES = ("instantnoodle", "instantnoodlep", "kebab", "lemonades")
+AK3_DEVICE_NAMES = (
+    "instantnoodle",
+    "instantnoodlep",
+    "kebab",
+    "lemonades",
+    "OnePlus8",
+    "OnePlus8Pro",
+    "OnePlus8T",
+    "OnePlus9R",
+)
 HEX40 = re.compile(r"[0-9a-f]{40}")
 HEX64 = re.compile(r"[0-9a-f]{64}")
 
@@ -349,7 +359,7 @@ def package(image: Path, vmlinux: Path, config: Path, reports: Path, ak3: Path, 
     raw = dest / f"SM8250-lineage24-{tag}-raw-NOT-FLASHABLE.zip"
     candidate = dest / f"SM8250-lineage24-{tag}-AK3.zip"
     manifest_text = json.dumps(manifest, indent=2) + "\n"
-    ak3_script = installer(DEVICE_NAMES, label)
+    ak3_script = installer(AK3_DEVICE_NAMES, label)
     for target, is_ak3 in ((raw, False), (candidate, True)):
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
             z.write(image, "Image")
