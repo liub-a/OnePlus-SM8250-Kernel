@@ -1,0 +1,18 @@
+diff --git a/kernel/hook/patch_memory.c b/kernel/hook/patch_memory.c
+--- a/kernel/hook/patch_memory.c
++++ b/kernel/hook/patch_memory.c
+@@ -8,12 +8,8 @@
+ #include "patch_memory.h"
+ #include <linux/version.h>
+ 
+-// copy_to_kernel_nofault() was introduced in 5.8; before that it was
+-// named probe_kernel_write()
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 8, 0)
+-#define copy_to_kernel_nofault(dst, src, size)                                 \
+-	probe_kernel_write((dst), (src), (size))
+-#endif
++// LineageOS 4.19.325 backports copy_to_kernel_nofault() in <linux/uaccess.h>.
++// Defining a macro before including <linux/uaccess.h> breaks its prototype.
+ 
+ #if defined(__aarch64__)
+ 

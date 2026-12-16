@@ -23,7 +23,7 @@ class PackageSusfsTests(unittest.TestCase):
 
     def test_lock_and_patches_verify(self):
         verified = package_susfs.verify_patches(self.lock)
-        self.assertEqual(len(verified), 3)
+        self.assertEqual(len(verified), 5)
         for item in verified:
             self.assertTrue((package_susfs.ROOT / item["path"]).is_file())
 

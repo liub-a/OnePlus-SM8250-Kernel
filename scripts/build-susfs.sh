@@ -74,6 +74,16 @@ test "$(git -C ".build/kernel/${driver_dir}" rev-parse HEAD)" = "$driver_sha"
 git -C ".build/kernel/${driver_dir}" rev-parse HEAD > reports/driver-commit.txt
 echo "$DRIVER" > reports/driver-key.txt
 
+python3 scripts/package_susfs.py verify-patches > reports/patches-verified.json
+driver_patch_list="$(get_lock "drivers.${DRIVER}.driver_patches")"
+if [[ -n "$driver_patch_list" ]]; then
+  mapfile -t drv_patches <<< "$driver_patch_list"
+  for p in "${drv_patches[@]}"; do
+    echo "Applying driver compat patch $p (zero-fuzz)..."
+    patch -d ".build/kernel/${driver_dir}" -p1 -F 0 -i "$root/$p" | tee -a reports/patch-apply.log
+  done
+fi
+
 ln -sfn "../${driver_dir}/kernel" .build/kernel/drivers/kernelsu
 if ! grep -q "kernelsu" .build/kernel/drivers/Makefile; then
   printf '\nobj-$(CONFIG_KSU) += kernelsu/\n' >> .build/kernel/drivers/Makefile
@@ -84,7 +94,6 @@ fi
 
 echo "=== [4/6] Applying verified SUSFS patches (if enabled) ==="
 if [[ "$driver_susfs" = "true" ]]; then
-  python3 scripts/package_susfs.py verify-patches > reports/patches-verified.json
   mapfile -t patch_list <<< "$(get_lock susfs.patches)"
   for p in "${patch_list[@]}"; do
     echo "Applying $p (zero-fuzz)..."

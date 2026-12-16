@@ -99,7 +99,7 @@ def load_lock(root: Path = ROOT) -> dict:
     for key, drv in drivers.items():
         if (
             not isinstance(drv, dict)
-            or set(drv) != {"name", "repository", "ref", "commit", "dir", "susfs", "manager_url"}
+            or set(drv) != {"name", "repository", "ref", "commit", "dir", "susfs", "manager_url", "driver_patches"}
             or not isinstance(drv["name"], str)
             or not isinstance(drv["repository"], str)
             or not drv["repository"].startswith("https://")
@@ -109,14 +109,25 @@ def load_lock(root: Path = ROOT) -> dict:
             or not isinstance(drv["dir"], str)
             or type(drv["susfs"]) is not bool
             or not isinstance(drv["manager_url"], str)
+            or not isinstance(drv["driver_patches"], list)
         ):
             raise ValueError("Invalid driver lock entry: " + key)
+        for entry in drv["driver_patches"]:
+            if (
+                not isinstance(entry, dict)
+                or set(entry) != {"path", "sha256"}
+                or not isinstance(entry["path"], str)
+                or not entry["path"].startswith("patches/")
+                or not isinstance(entry["sha256"], str)
+                or not HEX64.fullmatch(entry["sha256"])
+            ):
+                raise ValueError("Invalid driver patch entry: " + key)
     return lock
 
 
-def verify_patches(lock: dict, root: Path = ROOT) -> list:
+def _verify_patch_entries(entries: list, root: Path = ROOT) -> list:
     verified = []
-    for entry in lock["susfs"]["patches"]:
+    for entry in entries:
         p = root / entry["path"]
         if not p.is_file():
             raise ValueError("Missing patch file: " + entry["path"])
@@ -125,6 +136,20 @@ def verify_patches(lock: dict, root: Path = ROOT) -> list:
             raise ValueError(f"Patch SHA-256 mismatch for {entry['path']}: {actual} != {entry['sha256']}")
         verified.append({"path": entry["path"], "sha256": actual})
     return verified
+
+
+def verify_patches(lock: dict, root: Path = ROOT, driver_key: str = None) -> list:
+    entries = list(lock["susfs"]["patches"])
+    if driver_key is None:
+        for drv in lock["drivers"].values():
+            entries.extend(drv["driver_patches"])
+    else:
+        if driver_key not in lock["drivers"]:
+            raise ValueError("Unknown driver: " + driver_key)
+        entries = (list(lock["susfs"]["patches"]) if lock["drivers"][driver_key]["susfs"] else []) + list(
+            lock["drivers"][driver_key]["driver_patches"]
+        )
+    return _verify_patch_entries(entries, root)
 
 
 def disk_tree(directory: Path) -> bytes:
@@ -265,7 +290,8 @@ def package(image: Path, vmlinux: Path, config: Path, reports: Path, ak3: Path, 
     check_vmlinux(vmlinux)
     check_build_hashes(image, vmlinux, config, reports)
     driver = lock["drivers"][driver_key]
-    patches = verify_patches(lock, root) if driver["susfs"] else []
+    patches = _verify_patch_entries(lock["susfs"]["patches"], root) if driver["susfs"] else []
+    driver_patches = _verify_patch_entries(driver["driver_patches"], root)
 
     release = (reports / "kernel-release.txt").read_text().strip()
     if not (release == lock["kernel"]["version"] or release.startswith(lock["kernel"]["version"] + "-")):
@@ -306,6 +332,7 @@ def package(image: Path, vmlinux: Path, config: Path, reports: Path, ak3: Path, 
         "driver": driver,
         "susfs_version": lock["susfs"]["version"] if driver["susfs"] else None,
         "patches": patches,
+        "driver_patches": driver_patches,
         "kernel_commit": lock["kernel"]["commit"],
         "kernel_release": release,
         "anykernel3_commit": lock["anykernel3"]["commit"],

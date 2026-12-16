@@ -51,7 +51,8 @@
       "commit": "239e1e8871b8fcd51a6e5b3002e0ba522fdd99fb",
       "dir": "KernelSU",
       "susfs": true,
-      "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases"
+      "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases",
+      "driver_patches": []
     },
     "sukisu": {
       "name": "SukiSU-Ultra",
@@ -60,7 +61,13 @@
       "commit": "4bec532dd447e2852aa8932afa768255350c103a",
       "dir": "KernelSU",
       "susfs": true,
-      "manager_url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases"
+      "manager_url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases",
+      "driver_patches": [
+        {
+          "path": "patches/driver-sukisu-419-compat.patch",
+          "sha256": "48638ca56db62475a866de8e2712193ad670e31767b17529b4023faf35e1bcd2"
+        }
+      ]
     },
     "ksun_legacy": {
       "name": "KernelSU-Next-Legacy",
@@ -69,7 +76,13 @@
       "commit": "e5f5ec998de88b9fc43c62cff8f7ae12d3f4800a",
       "dir": "KernelSU-Next",
       "susfs": false,
-      "manager_url": "https://github.com/KernelSU-Next/KernelSU-Next/releases"
+      "manager_url": "https://github.com/KernelSU-Next/KernelSU-Next/releases",
+      "driver_patches": [
+        {
+          "path": "patches/driver-ksun-legacy-419-compat.patch",
+          "sha256": "fe5abbf12c0948ed3abc2b7d0a391724684189291c7b37fc9aadcf5085cd19d2"
+        }
+      ]
     }
   }
 }
