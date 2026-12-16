@@ -56,7 +56,7 @@
       "driver_patches": [
         {
           "path": "patches-v24/driver-resukisu-419-sus-type.patch",
-          "sha256": "6c0fee56e12970b957bb6b5a7395d4c378f2bb3be4069ad9ff87eb0c6885c32d"
+          "sha256": "f3b29eb78d24041a2fd3a05472c011d2c60d5095897928306b2a89a56da09565"
         }
       ]
     },

@@ -1,3 +1,15 @@
+diff --git a/kernel/selinux/sepolicy.h b/kernel/selinux/sepolicy.h
+--- a/kernel/selinux/sepolicy.h
++++ b/kernel/selinux/sepolicy.h
+@@ -61,4 +61,8 @@
+ // File system labeling
+ bool ksu_genfscon(struct policydb *db, const char *fs_name, const char *path, const char *ctx);
+ 
++
++#ifdef CONFIG_KSU_SUSFS
++void ksu_susfs_hide_rom_types(struct policydb *db);
+ #endif
++#endif
 diff --git a/kernel/selinux/sepolicy.c b/kernel/selinux/sepolicy.c
 --- a/kernel/selinux/sepolicy.c
 +++ b/kernel/selinux/sepolicy.c
@@ -11,3 +23,38 @@ diff --git a/kernel/selinux/sepolicy.c b/kernel/selinux/sepolicy.c
      return true;
  #endif
  
+@@ -1408,3 +1411,20 @@
+     return ERR_PTR(ret);
+ }
+ #endif
++
++#ifdef CONFIG_KSU_SUSFS
++void ksu_susfs_hide_rom_types(struct policydb *db)
++{
++    struct type_datum *adbroot_t = symtab_search(&db->p_types, "adbroot");
++    struct type_datum *shell_t = symtab_search(&db->p_types, "shell");
++    struct type_datum *su_t = symtab_search(&db->p_types, "su");
++    struct class_datum *proc_c = symtab_search(&db->p_classes, "process");
++
++    if (adbroot_t && !adbroot_t->attribute) {
++        susfs_add_sus_type("adbroot", adbroot_t->value);
++    }
++    if (shell_t && su_t && proc_c && !shell_t->attribute && !su_t->attribute) {
++        susfs_add_sus_avd_allowed_by_type(shell_t->value, su_t->value, proc_c->value, 0U);
++    }
++}
++#endif // #ifdef CONFIG_KSU_SUSFS
+diff --git a/kernel/selinux/rules.c b/kernel/selinux/rules.c
+--- a/kernel/selinux/rules.c
++++ b/kernel/selinux/rules.c
+@@ -339,6 +339,10 @@
+     ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "getpgid");
+     ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "sigkill");
+ 
++#ifdef CONFIG_KSU_SUSFS
++    ksu_susfs_hide_rom_types(db);
++#endif // #ifdef CONFIG_KSU_SUSFS
++
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_POLICY_MUTEX)
+     rcu_assign_pointer(selinux_state.policy, pol);
+     ksu_publish_original_symbols(symbols);
