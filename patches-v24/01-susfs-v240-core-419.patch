@@ -2984,7 +2984,7 @@ new file mode 100644
 +#define SUSFS_DECL_FSNOTIFY_OPS(name) \
 +int name(struct fsnotify_mark *mark, u32 mask, struct inode *inode, \
 +struct inode *dir, const struct qstr *file_name, u32 cookie)
-+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 2, 0)
++#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0)
 +#define SUSFS_DECL_FSNOTIFY_OPS(name) \
 +int name(struct fsnotify_group *group, struct inode *inode, u32 mask, \
 +const void *data, int data_type, susfs_fname_t file_name, \

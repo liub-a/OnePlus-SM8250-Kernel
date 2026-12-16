@@ -32,7 +32,7 @@
     "patches": [
       {
         "path": "patches-v24/01-susfs-v240-core-419.patch",
-        "sha256": "91136d71404e883a3e2d9a8a12ab58b1f3bf01292327a9dcfd8cfb0812c5007d"
+        "sha256": "3f0f9b4100ca403acc238de8844d989439562f96b05ff696ba2701ff6658df07"
       },
       {
         "path": "patches-v24/02-susfs-v240-kernel-hooks-419.patch",
