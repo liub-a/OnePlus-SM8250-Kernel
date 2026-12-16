@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       driver:
-        description: "KernelSU driver variant to build"
+        description: "KernelSU driver variant to build (resukisu verified green on 4.19.325)"
         required: true
-        default: "all"
+        default: "resukisu"
         type: choice
         options:
-          - all
           - resukisu
+          - all
           - sukisu
           - ksun_legacy
   push:
