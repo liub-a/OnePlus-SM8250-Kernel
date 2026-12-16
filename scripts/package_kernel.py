@@ -3,7 +3,10 @@
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
+import subprocess
 import struct
 import zipfile
 from pathlib import Path
@@ -21,12 +24,68 @@ def sha256(path):
 
 def load_lock(root=ROOT):
     lock = json.loads((root / "sources.lock.json").read_text())
-    for part in ("kernel", "anykernel3"):
-        if not re.fullmatch(r"[0-9a-f]{40}", lock[part]["commit"]):
-            raise ValueError("Invalid source commit: " + part)
-    if tuple(lock["devices"]) != DEVICE_NAMES:
+    if set(lock) != {"schema", "kernel", "anykernel3", "toolchain", "devices"} or type(lock["schema"]) is not int or lock["schema"] != 1:
+        raise ValueError("Unexpected lock schema")
+    sources = {
+        "kernel": {"repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",
+                   "branch": "lineage-24.0", "version": "4.19.325",
+                   "defconfigs": ["vendor/kona-perf_defconfig", "vendor/oplus.config"]},
+        "anykernel3": {"repository": "https://github.com/osm0sis/AnyKernel3.git"},
+        "toolchain": {"repository": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+                      "clang": "clang-r547379"},
+    }
+    for part, expected in sources.items():
+        obj = lock[part]
+        pins = {"commit", "tree"} if part == "toolchain" else {"commit"}
+        if (not isinstance(obj, dict) or set(obj) != set(expected) | pins
+                or any(obj[k] != v for k, v in expected.items())
+                or any(not isinstance(obj[k], str) or not re.fullmatch(r"[0-9a-f]{40}", obj[k]) for k in pins)):
+            raise ValueError("Invalid locked source: " + part)
+    if lock["devices"] != list(DEVICE_NAMES):
         raise ValueError("Unexpected device list")
     return lock
+
+def disk_tree(directory):
+    """Recreate Git's tree ID from bytes and modes, ignoring neither extra nor ignored files."""
+    entries = []
+    for path in directory.iterdir():
+        info = path.lstat()
+        name = os.fsencode(path.name)
+        if stat.S_ISDIR(info.st_mode):
+            mode, oid = b"40000", disk_tree(path)
+        elif stat.S_ISLNK(info.st_mode):
+            data = os.readlink(bytes(path))
+            mode, oid = b"120000", hashlib.sha1(b"blob %d\0" % len(data) + data).digest()
+        elif stat.S_ISREG(info.st_mode):
+            mode = b"100755" if info.st_mode & stat.S_IXUSR else b"100644"
+            digest = hashlib.sha1(b"blob %d\0" % info.st_size)
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            oid = digest.digest()
+        else:
+            raise ValueError("Unexpected toolchain file type")
+        key = name + (b"/" if mode == b"40000" else b"")
+        entries.append((key, mode + b" " + name + b"\0" + oid))
+    data = b"".join(entry for _, entry in sorted(entries))
+    return hashlib.sha1(b"tree %d\0" % len(data) + data).digest()
+
+def verify_toolchain(repo, toolchain):
+    def git(*args):
+        return subprocess.check_output(["git", "--no-replace-objects", "-C", str(repo), *args], text=True).strip()
+    name = toolchain["clang"]
+    if (git("remote", "get-url", "origin") != toolchain["repository"]
+            or git("rev-parse", "HEAD") != toolchain["commit"]
+            or git("rev-parse", "HEAD:" + name) != toolchain["tree"]):
+        raise ValueError("Toolchain source mismatch")
+    directory = repo / name
+    if directory.is_symlink() or not directory.is_dir() or disk_tree(directory).hex() != toolchain["tree"]:
+        raise ValueError("Toolchain checkout mismatch")
+    for name in ("clang", "clang.real", "ld.lld"):
+        tool = directory / "bin" / name
+        if not tool.is_file() or directory.resolve() not in tool.resolve().parents or not os.access(tool, os.X_OK):
+            raise ValueError("Missing or invalid executable: " + name)
+    return toolchain
 
 def check_config(path):
     lines = set(path.read_text().splitlines())
@@ -106,6 +165,9 @@ def package(image, vmlinux, config, reports, ak3, dest, lock):
         raise ValueError("Kernel commit mismatch")
     if (reports / "ak3-commit.txt").read_text().strip() != lock["anykernel3"]["commit"]:
         raise ValueError("AnyKernel3 commit mismatch")
+    toolchain = json.loads((reports / "toolchain.json").read_text())
+    if toolchain != lock["toolchain"]:
+        raise ValueError("Toolchain receipt mismatch")
     entries = {"LICENSE": ak3 / "LICENSE"}
     for folder in ("META-INF", "tools"):
         for p in sorted((ak3 / folder).rglob("*")):
@@ -127,7 +189,7 @@ def package(image, vmlinux, config, reports, ak3, dest, lock):
         "image_sha256": sha256(image),
         "config_sha256": sha256(config),
         "vmlinux_sha256": sha256(vmlinux),
-        "toolchain_archive": (reports / "toolchain-archive.sha256").read_text().strip(),
+        "toolchain": toolchain,
         "compiler": (reports / "clang-version.txt").read_text().strip(),
         "warning": "Not boot-tested. Raw Image is not boot.img; no device flashing is performed."
     }
@@ -159,6 +221,7 @@ def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("lock"); q.add_argument("key")
+    sub.add_parser("verify-toolchain")
     q = sub.add_parser("check-config"); q.add_argument("config", type=Path)
     q = sub.add_parser("package")
     for key in ("image", "vmlinux", "config", "reports", "ak3", "dest"):
@@ -168,7 +231,10 @@ def main():
         obj = load_lock()
         for key in a.key.split("."):
             obj = obj[key]
-        print(obj)
+        print("\n".join(obj) if isinstance(obj, list) else obj)
+    elif a.cmd == "verify-toolchain":
+        receipt = verify_toolchain(ROOT / ".build/clang", load_lock()["toolchain"])
+        (ROOT / "reports/toolchain.json").write_text(json.dumps(receipt, indent=2) + "\n")
     elif a.cmd == "check-config":
         check_config(a.config)
     else:

@@ -26,7 +26,7 @@ class PackageTests(unittest.TestCase):
             "kernel-release.txt": "4.19.325-perf",
             "kernel-commit.txt": self.lock["kernel"]["commit"],
             "ak3-commit.txt": self.lock["anykernel3"]["commit"],
-            "toolchain-archive.sha256": "synthetic",
+            "toolchain.json": json.dumps(self.lock["toolchain"]),
             "clang-version.txt": "synthetic"
         }.items():
             (self.reports / name).write_text(value + "\n")
@@ -68,8 +68,24 @@ class PackageTests(unittest.TestCase):
         return pkg.package(self.image, self.vmlinux, self.cfg, self.reports,
                            self.ak3, self.dest, self.lock)
 
+    def test_missing_toolchain_receipt(self):
+        (self.reports / "toolchain.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.run_package()
+
+    def test_mismatched_toolchain_receipt(self):
+        for key in self.lock["toolchain"]:
+            with self.subTest(key=key):
+                receipt = {**self.lock["toolchain"], key: "incorrect"}
+                (self.reports / "toolchain.json").write_text(json.dumps(receipt))
+                with self.assertRaisesRegex(ValueError, "Toolchain receipt"):
+                    self.run_package()
+                self.assertFalse(self.dest.exists())
+
     def test_packages(self):
         m = self.run_package()
+        self.assertEqual(m["toolchain"], self.lock["toolchain"])
+        self.assertNotIn("toolchain_archive", m)
         self.assertEqual(m["image_sha256"], pkg.sha256(self.image))
         with zipfile.ZipFile(self.dest / "SM8250-standard-AK3-TEST-UNVERIFIED.zip") as z:
             self.assertIsNone(z.testzip())

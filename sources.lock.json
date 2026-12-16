@@ -11,7 +11,10 @@
     ]
   },
   "toolchain": {
-    "clang": "clang-r547379"
+    "repository": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+    "commit": "70a12c4fe88940ab2b0e6d763492dffa2f07e15a",
+    "clang": "clang-r547379",
+    "tree": "a86cb6592a29d53254d3a88ff2d8282233a273e2"
   },
   "anykernel3": {
     "repository": "https://github.com/osm0sis/AnyKernel3.git",
