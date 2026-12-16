@@ -50,6 +50,26 @@ def check_vmlinux(path):
     if len(head) < 20 or head[:6] != b"\x7fELF\x02\x01" or struct.unpack_from("<H", head, 18)[0] != 183:
         raise ValueError("vmlinux is not a little-endian AArch64 ELF")
 
+def check_build_hashes(image, vmlinux, config, reports):
+    expected = {
+        "out/arch/arm64/boot/Image": image,
+        "out/vmlinux": vmlinux,
+        "out/.config": config,
+    }
+    seen = set()
+    for line in (reports / "image.sha256").read_text().splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+        if not match:
+            raise ValueError("Invalid build checksum record")
+        digest, name = match.groups()
+        if name not in expected or name in seen:
+            raise ValueError("Unexpected or duplicate build checksum entry")
+        if sha256(expected[name]) != digest:
+            raise ValueError("Build artifact checksum mismatch: " + name)
+        seen.add(name)
+    if seen != set(expected):
+        raise ValueError("Missing build checksum entry")
+
 def installer(devices):
     names = "\n".join(f"device.name{i}={device}" for i, device in enumerate(devices, 1))
     return """### OnePlus SM8250 standard kernel - TEST CANDIDATE
@@ -78,6 +98,7 @@ def package(image, vmlinux, config, reports, ak3, dest, lock):
     check_config(config)
     check_image(image)
     check_vmlinux(vmlinux)
+    check_build_hashes(image, vmlinux, config, reports)
     release = (reports / "kernel-release.txt").read_text().strip()
     if not (release == lock["kernel"]["version"] or release.startswith(lock["kernel"]["version"] + "-")):
         raise ValueError("Kernel release differs from locked version")

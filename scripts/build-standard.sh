@@ -41,5 +41,5 @@ make -j"$(nproc)" "${args[@]}" 2>&1 | tee "$root/reports/build.log"
 test -s out/arch/arm64/boot/Image
 test -s out/vmlinux
 cat out/include/config/kernel.release > "$root/reports/kernel-release.txt"
-sha256sum out/arch/arm64/boot/Image out/vmlinux > "$root/reports/image.sha256"
+sha256sum out/arch/arm64/boot/Image out/vmlinux out/.config > "$root/reports/image.sha256"
 echo STANDARD_COMPILE_PASS_ONLY > "$root/reports/result.txt"

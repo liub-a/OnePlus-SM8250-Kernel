@@ -30,6 +30,7 @@ class PackageTests(unittest.TestCase):
             "clang-version.txt": "synthetic"
         }.items():
             (self.reports / name).write_text(value + "\n")
+        self.write_hashes()
         self.ak3 = self.root / "ak3"
         for name in ("LICENSE", "META-INF/com/google/android/update-binary",
                      "META-INF/com/google/android/updater-script", "tools/ak3-core.sh",
@@ -38,6 +39,30 @@ class PackageTests(unittest.TestCase):
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text("synthetic test fixture")
         self.dest = self.root / "dist"
+
+    def write_hashes(self):
+        files = {"out/arch/arm64/boot/Image": self.image,
+                 "out/vmlinux": self.vmlinux, "out/.config": self.cfg}
+        (self.reports / "image.sha256").write_text(
+            "".join(f"{pkg.sha256(p)}  {name}\n" for name, p in files.items()))
+
+    def test_changed_image_rejected(self):
+        with self.image.open("ab") as f:
+            f.write(b"changed after build")
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            self.run_package()
+
+    def test_changed_config_rejected(self):
+        with self.cfg.open("a") as f:
+            f.write("CONFIG_EXAMPLE=y\n")
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            self.run_package()
+
+    def test_missing_checksum_rejected(self):
+        p = self.reports / "image.sha256"
+        p.write_text("\n".join(p.read_text().splitlines()[:2]) + "\n")
+        with self.assertRaisesRegex(ValueError, "Missing build checksum"):
+            self.run_package()
 
     def run_package(self):
         return pkg.package(self.image, self.vmlinux, self.cfg, self.reports,
