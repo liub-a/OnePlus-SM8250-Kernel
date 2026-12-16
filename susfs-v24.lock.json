@@ -32,11 +32,11 @@
     "patches": [
       {
         "path": "patches-v24/01-susfs-v240-core-419.patch",
-        "sha256": "3f0f9b4100ca403acc238de8844d989439562f96b05ff696ba2701ff6658df07"
+        "sha256": "13337efb599d4c8b361806588699d16a20e27110cc35df3ad61dc7c20f11fe4f"
       },
       {
         "path": "patches-v24/02-susfs-v240-kernel-hooks-419.patch",
-        "sha256": "546d7697c0b9ab302aba65158143eda96077246e6f94e268b35d4f50c6aaa4fd"
+        "sha256": "9998b6a7477f0b2ed6a9cb039fff059c6747ee7816744f1eb0d75649c7cf6a5b"
       },
       {
         "path": "patches-v24/03-ksu-inline-hooks-v240-419.patch",

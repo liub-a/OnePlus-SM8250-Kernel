@@ -13,7 +13,7 @@ diff --git a/fs/susfs.c b/fs/susfs.c
 new file mode 100644
 --- /dev/null
 +++ b/fs/susfs.c
-@@ -0,0 +1,2563 @@
+@@ -0,0 +1,2568 @@
 +#include <linux/version.h>
 +#include <linux/cred.h>
 +#include <linux/fs.h>
@@ -64,6 +64,11 @@ new file mode 100644
 +#endif
 +
 +/* selinux hide */
++__weak bool ksu_selinux_hide_running __read_mostly = false;
++__weak bool ksu_selinux_hide_enabled __read_mostly = false;
++__weak struct page *fake_status = NULL;
++__weak struct static_key_false fake_status_initialize_key = STATIC_KEY_FALSE_INIT;
++__weak void initialize_fake_status(void) {}
 +static DEFINE_MUTEX(susfs_mutex_lock_sus_type);
 +static DEFINE_HASHTABLE(SUS_TYPE_HLIST, 10);
 +
