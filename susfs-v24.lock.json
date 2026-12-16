@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "kernel": {
+    "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",
+    "branch": "lineage-24.0",
+    "commit": "9a15643e7397578ccbc356a20e9cc25c02e114f6",
+    "version": "4.19.325",
+    "defconfigs": [
+      "vendor/kona-perf_defconfig",
+      "vendor/oplus.config"
+    ]
+  },
+  "toolchain": {
+    "repository": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+    "commit": "70a12c4fe88940ab2b0e6d763492dffa2f07e15a",
+    "clang": "clang-r547379",
+    "tree": "a86cb6592a29d53254d3a88ff2d8282233a273e2"
+  },
+  "anykernel3": {
+    "repository": "https://github.com/osm0sis/AnyKernel3.git",
+    "commit": "41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1"
+  },
+  "devices": [
+    "instantnoodle",
+    "instantnoodlep",
+    "kebab",
+    "lemonades"
+  ],
+  "susfs": {
+    "version": "v2.4.0",
+    "upstream_ref": "simonpunk/susfs4ksu@cfa08c38",
+    "patches": [
+      {
+        "path": "patches-v24/01-susfs-v240-core-419.patch",
+        "sha256": "91136d71404e883a3e2d9a8a12ab58b1f3bf01292327a9dcfd8cfb0812c5007d"
+      },
+      {
+        "path": "patches-v24/02-susfs-v240-kernel-hooks-419.patch",
+        "sha256": "546d7697c0b9ab302aba65158143eda96077246e6f94e268b35d4f50c6aaa4fd"
+      },
+      {
+        "path": "patches-v24/03-ksu-inline-hooks-v240-419.patch",
+        "sha256": "795c073cf791db262d8a66596bdba6d38c247b191c01a3538769edfd5d88669c"
+      }
+    ]
+  },
+  "drivers": {
+    "resukisu_main": {
+      "name": "ReSukiSU",
+      "repository": "https://github.com/ReSukiSU/ReSukiSU.git",
+      "ref": "main",
+      "commit": "963810b7a14406599ced98b8d64107921b01a951",
+      "dir": "KernelSU",
+      "susfs": true,
+      "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases",
+      "driver_patches": []
+    },
+    "sukisu": {
+      "name": "SukiSU-Nova",
+      "repository": "https://github.com/SukiSU-Ultra/SukiSU-Ultra.git",
+      "ref": "builtin",
+      "commit": "4bec532dd447e2852aa8932afa768255350c103a",
+      "dir": "KernelSU",
+      "susfs": true,
+      "manager_url": "https://github.com/SukiSU-Nova/SukiSU-Nova/releases",
+      "driver_patches": [
+        {
+          "path": "patches/driver-sukisu-419-compat.patch",
+          "sha256": "796f188f2836f33906940b6e41fb661c37e8bc795d030a6de1dee61be0a03f92"
+        }
+      ]
+    }
+  }
+}
