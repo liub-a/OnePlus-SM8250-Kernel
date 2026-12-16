@@ -32,7 +32,7 @@
     "patches": [
       {
         "path": "patches-v24/01-susfs-v240-core-419.patch",
-        "sha256": "13337efb599d4c8b361806588699d16a20e27110cc35df3ad61dc7c20f11fe4f"
+        "sha256": "8d1ccf6b68b73b2426bedbe831494ffbf104912d5c5e1d8f6b77b344c09d2c0a"
       },
       {
         "path": "patches-v24/02-susfs-v240-kernel-hooks-419.patch",
@@ -53,7 +53,12 @@
       "dir": "KernelSU",
       "susfs": true,
       "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases",
-      "driver_patches": []
+      "driver_patches": [
+        {
+          "path": "patches-v24/driver-resukisu-419-sus-type.patch",
+          "sha256": "6c0fee56e12970b957bb6b5a7395d4c378f2bb3be4069ad9ff87eb0c6885c32d"
+        }
+      ]
     },
     "sukisu": {
       "name": "SukiSU-Nova",

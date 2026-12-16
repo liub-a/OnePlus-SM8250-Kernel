@@ -13,7 +13,7 @@ diff --git a/fs/susfs.c b/fs/susfs.c
 new file mode 100644
 --- /dev/null
 +++ b/fs/susfs.c
-@@ -0,0 +1,2568 @@
+@@ -0,0 +1,2572 @@
 +#include <linux/version.h>
 +#include <linux/cred.h>
 +#include <linux/fs.h>
@@ -714,7 +714,8 @@ new file mode 100644
 +		is_uid_filter_set_before = true;
 +	mutex_unlock(&susfs_mutex_lock_sus_path_uid_filter);
 +	synchronize_rcu();
-+	kfree_rcu(old_bitmap, rcu);
++	if (old_bitmap)
++		kfree_rcu(old_bitmap, rcu);
 +
 +	SUSFS_LOGI("the sus path uid filter is set\n");
 +	err = 0;
@@ -788,7 +789,8 @@ new file mode 100644
 +	new_bitmap = NULL;
 +	mutex_unlock(&susfs_mutex_lock_sus_path_uid_filter);
 +	synchronize_rcu();
-+	kfree_rcu(old_bitmap, rcu);
++	if (old_bitmap)
++		kfree_rcu(old_bitmap, rcu);
 +
 +	SUSFS_LOGI("the uids of the sus path uid filter are resolved again\n");
 +
@@ -2097,7 +2099,8 @@ new file mode 100644
 +		is_uid_filter_set_before = true;
 +	mutex_unlock(&susfs_mutex_lock_priority_uid_filter);
 +	synchronize_rcu();
-+	kfree_rcu(old_bitmap, rcu);
++	if (old_bitmap)
++		kfree_rcu(old_bitmap, rcu);
 +
 +	SUSFS_LOGI("the priority uid filter is set\n");
 +	err = 0;
@@ -2171,7 +2174,8 @@ new file mode 100644
 +	new_bitmap = NULL;
 +	mutex_unlock(&susfs_mutex_lock_priority_uid_filter);
 +	synchronize_rcu();
-+	kfree_rcu(old_bitmap, rcu);
++	if (old_bitmap)
++		kfree_rcu(old_bitmap, rcu);
 +
 +	SUSFS_LOGI("the uids of the priority uid filter are resolved again\n");
 +
