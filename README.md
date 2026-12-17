@@ -28,7 +28,7 @@
 
 除标准对照基线外，仓库另提供两套独立的 KernelSU + SUSFS 编译工作流（均固定 Linux 4.19.325 + Clang r547379）：
 
-- `oneplus-susfs-v21-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
+- `oneplus-susfs-v21-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches-v21/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
 - `oneplus-susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：一加 SM8250 SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
 - `sony-susfs-v24-kernel.yml`（锁表 `sony-susfs-v24.lock.json`，复用补丁 `patches-v24/`）：索尼 SM8250（`LineageOS/android_kernel_sony_sm8250@45794daa`，Linux 4.19.325）SUSFS `v2.4.0` 线，支持 `pdx203`（Xperia 1 II）与 `pdx206`（Xperia 5 II），共用相同 `resukisu_main` / `sukisu` 驱动与对应 Manager APK。
 - 关于内核层可解决哪些风控/环境检测以及与用户态模块、ROM、硬件的边界，详见 [docs/detection-capabilities.md](docs/detection-capabilities.md)。

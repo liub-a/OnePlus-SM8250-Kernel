@@ -97,7 +97,7 @@ def load_lock(root: Path = ROOT) -> dict:
             not isinstance(entry, dict)
             or set(entry) != {"path", "sha256"}
             or not isinstance(entry["path"], str)
-            or not entry["path"].startswith("patches/")
+            or not entry["path"].startswith("patches-v21/")
             or not isinstance(entry["sha256"], str)
             or not HEX64.fullmatch(entry["sha256"])
         ):
@@ -127,7 +127,7 @@ def load_lock(root: Path = ROOT) -> dict:
                 not isinstance(entry, dict)
                 or set(entry) != {"path", "sha256"}
                 or not isinstance(entry["path"], str)
-                or not entry["path"].startswith("patches/")
+                or not entry["path"].startswith("patches-v21/")
                 or not isinstance(entry["sha256"], str)
                 or not HEX64.fullmatch(entry["sha256"])
             ):

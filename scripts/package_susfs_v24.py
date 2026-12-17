@@ -54,7 +54,7 @@ def _check_patch_entry(entry: dict) -> None:
         not isinstance(entry, dict)
         or set(entry) != {"path", "sha256"}
         or not isinstance(entry["path"], str)
-        or not (entry["path"].startswith("patches/") or entry["path"].startswith("patches-v24/"))
+        or not (entry["path"].startswith("patches-v21/") or entry["path"].startswith("patches-v24/"))
         or not isinstance(entry["sha256"], str)
         or not HEX64.fullmatch(entry["sha256"])
     ):

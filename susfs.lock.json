@@ -30,15 +30,15 @@
     "version": "v2.1.0",
     "patches": [
       {
-        "path": "patches/01-susfs-v210-419-lineage24-sm8250.patch",
+        "path": "patches-v21/01-susfs-v210-419-lineage24-sm8250.patch",
         "sha256": "f698e802477cb02c23cb40b72eeffa5574cde9804827005c60e54050deb315f6"
       },
       {
-        "path": "patches/02-susfs-v210-driver-compat.patch",
+        "path": "patches-v21/02-susfs-v210-driver-compat.patch",
         "sha256": "5caba36c2a2cf8534b1a1219920b0f0291e8e35b8a4e0e09a82fa52977d4a138"
       },
       {
-        "path": "patches/03-ksu-susfs-inline-hooks-419.patch",
+        "path": "patches-v21/03-ksu-susfs-inline-hooks-419.patch",
         "sha256": "a94d7a661ac01d546aabc096d6832ed369e17d16ac3f465e8457ffff109b2e4c"
       }
     ]
@@ -64,7 +64,7 @@
       "manager_url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases",
       "driver_patches": [
         {
-          "path": "patches/driver-sukisu-419-compat.patch",
+          "path": "patches-v21/driver-sukisu-419-compat.patch",
           "sha256": "796f188f2836f33906940b6e41fb661c37e8bc795d030a6de1dee61be0a03f92"
         }
       ]
@@ -79,7 +79,7 @@
       "manager_url": "https://github.com/KernelSU-Next/KernelSU-Next/releases",
       "driver_patches": [
         {
-          "path": "patches/driver-ksun-legacy-419-compat.patch",
+          "path": "patches-v21/driver-ksun-legacy-419-compat.patch",
           "sha256": "fe5abbf12c0948ed3abc2b7d0a391724684189291c7b37fc9aadcf5085cd19d2"
         }
       ]

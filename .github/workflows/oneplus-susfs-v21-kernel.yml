@@ -18,7 +18,7 @@ on:
     paths:
       - '.github/workflows/oneplus-susfs-v21-kernel.yml'
       - 'susfs.lock.json'
-      - 'patches/**'
+      - 'patches-v21/**'
       - 'scripts/build-susfs.sh'
       - 'scripts/package-susfs.sh'
       - 'scripts/package_susfs.py'

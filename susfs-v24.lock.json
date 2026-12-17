@@ -70,7 +70,7 @@
       "manager_url": "https://github.com/SukiSU-Nova/SukiSU-Nova/releases",
       "driver_patches": [
         {
-          "path": "patches/driver-sukisu-419-compat.patch",
+          "path": "patches-v21/driver-sukisu-419-compat.patch",
           "sha256": "796f188f2836f33906940b6e41fb661c37e8bc795d030a6de1dee61be0a03f92"
         }
       ]
