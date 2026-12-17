@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import package_susfs
+from scripts import package_oneplus_susfs_v21 as package_susfs
 
 
 def sha256_bytes(data: bytes) -> str:

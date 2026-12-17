@@ -25,10 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate scripts and package unit tests
         run: |
-          bash -n scripts/build-standard.sh
-          bash -n scripts/package-standard.sh
+          bash -n scripts/build-oneplus-standard.sh
+          bash -n scripts/package-oneplus-standard.sh
           python3 -m unittest discover -s tests -v
-          python3 scripts/package_kernel.py lock kernel.commit
+          python3 scripts/package_oneplus_standard.py lock kernel.commit
 
   compile:
     if: github.event_name == 'workflow_dispatch'
@@ -44,9 +44,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison flex build-essential libssl-dev libelf-dev libncurses-dev gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi lz4 liblz4-dev cpio
       - name: Compile standard kernel
-        run: bash scripts/build-standard.sh
+        run: bash scripts/build-oneplus-standard.sh
       - name: Package verified compile output
-        run: bash scripts/package-standard.sh
+        run: bash scripts/package-oneplus-standard.sh
       - name: Upload test packages
         uses: actions/upload-artifact@v4
         with:

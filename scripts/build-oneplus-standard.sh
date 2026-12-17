@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$(pwd)"
 mkdir -p reports
-get_lock() { python3 scripts/package_kernel.py lock "$1"; }
+get_lock() { python3 scripts/package_oneplus_standard.py lock "$1"; }
 kernel_repo="$(get_lock kernel.repository)"
 kernel_sha="$(get_lock kernel.commit)"
 clang_ref="$(get_lock toolchain.clang)"
@@ -35,7 +35,7 @@ git -C .build/clang config remote.origin.partialclonefilter blob:none
 git -C .build/clang fetch --depth=1 --filter=blob:none origin "$clang_commit"
 git -C .build/clang sparse-checkout set --no-cone "/$clang_ref/"
 git -C .build/clang checkout --detach FETCH_HEAD
-python3 scripts/package_kernel.py verify-toolchain
+python3 scripts/package_oneplus_standard.py verify-toolchain
 clang_bin="$root/.build/clang/$clang_ref/bin"
 export PATH="$clang_bin:$PATH"
 export ARCH=arm64 SUBARCH=arm64
@@ -45,7 +45,7 @@ cd .build/kernel
 args=(O=out CC="$clang_bin/clang" CLANG_TRIPLE=aarch64-linux-gnu- LD="$clang_bin/ld.lld" LLVM=1)
 make "${args[@]}" "${defconfigs[@]}" 2>&1 | tee "$root/reports/defconfig.log"
 cp out/.config "$root/reports/kernel.config"
-python3 "$root/scripts/package_kernel.py" check-config out/.config
+python3 "$root/scripts/package_oneplus_standard.py" check-config out/.config
 make -j"$(nproc)" "${args[@]}" 2>&1 | tee "$root/reports/build.log"
 test -s out/arch/arm64/boot/Image
 test -s out/vmlinux

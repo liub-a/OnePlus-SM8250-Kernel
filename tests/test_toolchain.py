@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import package_kernel as pkg
+from scripts import package_oneplus_standard as pkg
 
 
 class ToolchainTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class ToolchainTests(unittest.TestCase):
         self.toolchain = self.lock["toolchain"]
         self.bin = self.repo / self.toolchain["clang"] / "bin"
         self.bin.mkdir(parents=True)
-        self.cli = self.root / "scripts/package_kernel.py"
+        self.cli = self.root / "scripts/package_oneplus_standard.py"
         self.cli.parent.mkdir()
         shutil.copyfile(pkg.__file__, self.cli)
         self.receipt = self.root / "reports/toolchain.json"

@@ -6,7 +6,7 @@ root="$(pwd)"
 DRIVER="${1:-${DRIVER:-resukisu_main}}"
 
 mkdir -p reports
-get_lock() { python3 scripts/package_susfs_v24.py lock "$1"; }
+get_lock() { python3 scripts/package_oneplus_susfs_v24.py lock "$1"; }
 
 kernel_repo="$(get_lock kernel.repository)"
 kernel_sha="$(get_lock kernel.commit)"
@@ -54,7 +54,7 @@ if [[ ! -d .build/clang/.git ]]; then
   git -C .build/clang sparse-checkout set --no-cone "/$clang_ref/"
   git -C .build/clang checkout --detach FETCH_HEAD
 fi
-python3 scripts/package_susfs_v24.py verify-toolchain
+python3 scripts/package_oneplus_susfs_v24.py verify-toolchain
 clang_bin="$root/.build/clang/$clang_ref/bin"
 export PATH="$clang_bin:$PATH"
 export ARCH=arm64 SUBARCH=arm64
@@ -72,7 +72,7 @@ test "$(git -C ".build/kernel/${driver_dir}" rev-parse HEAD)" = "$driver_sha"
 git -C ".build/kernel/${driver_dir}" rev-parse HEAD > reports/driver-commit.txt
 echo "$DRIVER" > reports/driver-key.txt
 
-python3 scripts/package_susfs_v24.py verify-patches > reports/patches-verified.json
+python3 scripts/package_oneplus_susfs_v24.py verify-patches > reports/patches-verified.json
 driver_patch_list="$(get_lock "drivers.${DRIVER}.driver_patches")"
 if [[ -n "$driver_patch_list" ]]; then
   mapfile -t drv_patches <<< "$driver_patch_list"
@@ -144,7 +144,7 @@ fi
 make "${args[@]}" olddefconfig 2>&1 | tee -a "$root/reports/defconfig.log"
 cp out/.config "$root/reports/kernel.config"
 grep -E 'CONFIG_KSU|CONFIG_KPROBES' out/.config | sort | tee "$root/reports/ksu-config.txt"
-python3 "$root/scripts/package_susfs_v24.py" check-config out/.config --driver "$DRIVER"
+python3 "$root/scripts/package_oneplus_susfs_v24.py" check-config out/.config --driver "$DRIVER"
 
 echo "=== [6/6] Compiling kernel ==="
 make -j"$(nproc)" "${args[@]}" 2>&1 | tee "$root/reports/build.log"

@@ -19,9 +19,9 @@ on:
       - '.github/workflows/oneplus-susfs-v21-kernel.yml'
       - 'oneplus-susfs-v21.lock.json'
       - 'patches-v21/**'
-      - 'scripts/build-susfs.sh'
-      - 'scripts/package-susfs.sh'
-      - 'scripts/package_susfs.py'
+      - 'scripts/build-oneplus-susfs-v21.sh'
+      - 'scripts/package-oneplus-susfs-v21.sh'
+      - 'scripts/package_oneplus_susfs_v21.py'
       - 'tests/test_package_susfs.py'
 
 permissions:
@@ -41,9 +41,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate SUSFS scripts, lock, patches, and unit tests
         run: |
-          bash -n scripts/build-susfs.sh
-          bash -n scripts/package-susfs.sh
-          python3 scripts/package_susfs.py verify-patches
+          bash -n scripts/build-oneplus-susfs-v21.sh
+          bash -n scripts/package-oneplus-susfs-v21.sh
+          python3 scripts/package_oneplus_susfs_v21.py verify-patches
           python3 -m unittest discover -s tests -p 'test_package_susfs.py' -v
       - name: Resolve driver matrix
         id: matrix
@@ -80,9 +80,9 @@ jobs:
           path: .build/clang
           key: aosp-clang-r547379-70a12c4fe88940ab2b0e6d763492dffa2f07e15a
       - name: Compile kernel (${{ matrix.driver }})
-        run: bash scripts/build-susfs.sh "${{ matrix.driver }}"
+        run: bash scripts/build-oneplus-susfs-v21.sh "${{ matrix.driver }}"
       - name: Package AnyKernel3 and Raw ZIPs (${{ matrix.driver }})
-        run: bash scripts/package-susfs.sh "${{ matrix.driver }}"
+        run: bash scripts/package-oneplus-susfs-v21.sh "${{ matrix.driver }}"
       - name: Write summary
         if: always()
         run: |
