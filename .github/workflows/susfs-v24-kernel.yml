@@ -1,4 +1,4 @@
-name: KernelSU + SUSFS v2.4.0 compile and package
+name: OnePlus SM8250 - KernelSU + SUSFS v2.4.0
 
 on:
   workflow_dispatch:

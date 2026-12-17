@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "kernel": {
+    "repository": "https://github.com/LineageOS/android_kernel_sony_sm8250.git",
+    "branch": "lineage-24.0",
+    "commit": "45794daae536018cecc925c067a3454339454a73",
+    "version": "4.19.325",
+    "base_defconfigs": [
+      "vendor/kona-perf_defconfig",
+      "vendor/edo.config"
+    ]
+  },
+  "toolchain": {
+    "repository": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+    "commit": "70a12c4fe88940ab2b0e6d763492dffa2f07e15a",
+    "clang": "clang-r547379",
+    "tree": "a86cb6592a29d53254d3a88ff2d8282233a273e2"
+  },
+  "anykernel3": {
+    "repository": "https://github.com/osm0sis/AnyKernel3.git",
+    "commit": "41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1"
+  },
+  "devices": {
+    "pdx203": {
+      "name": "Xperia 1 II",
+      "defconfig": "vendor/pdx203.config",
+      "required_config": "CONFIG_MACH_SONY_PDX203=y",
+      "ak3_names": [
+        "pdx203",
+        "XQ-AT51",
+        "XQ-AT52",
+        "XQ-AT42",
+        "XQ-AT72",
+        "SO-51A",
+        "SOG01"
+      ]
+    },
+    "pdx206": {
+      "name": "Xperia 5 II",
+      "defconfig": "vendor/pdx206.config",
+      "required_config": "CONFIG_MACH_SONY_PDX206=y",
+      "ak3_names": [
+        "pdx206",
+        "XQ-AS52",
+        "XQ-AS62",
+        "XQ-AS72",
+        "XQ-AS42",
+        "SO-52A",
+        "SOG02"
+      ]
+    }
+  },
+  "susfs": {
+    "version": "v2.4.0",
+    "upstream_ref": "simonpunk/susfs4ksu@cfa08c38",
+    "patches": [
+      {
+        "path": "patches-v24/01-susfs-v240-core-419.patch",
+        "sha256": "8d1ccf6b68b73b2426bedbe831494ffbf104912d5c5e1d8f6b77b344c09d2c0a"
+      },
+      {
+        "path": "patches-v24/02-susfs-v240-kernel-hooks-419.patch",
+        "sha256": "9998b6a7477f0b2ed6a9cb039fff059c6747ee7816744f1eb0d75649c7cf6a5b"
+      },
+      {
+        "path": "patches-v24/03-ksu-inline-hooks-v240-419.patch",
+        "sha256": "795c073cf791db262d8a66596bdba6d38c247b191c01a3538769edfd5d88669c"
+      }
+    ]
+  },
+  "drivers": {
+    "resukisu_main": {
+      "name": "ReSukiSU",
+      "repository": "https://github.com/ReSukiSU/ReSukiSU.git",
+      "ref": "main",
+      "commit": "963810b7a14406599ced98b8d64107921b01a951",
+      "dir": "KernelSU",
+      "susfs": true,
+      "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases",
+      "driver_patches": [
+        {
+          "path": "patches-v24/driver-resukisu-419-sus-type.patch",
+          "sha256": "f3b29eb78d24041a2fd3a05472c011d2c60d5095897928306b2a89a56da09565"
+        }
+      ]
+    },
+    "sukisu": {
+      "name": "SukiSU-Nova",
+      "repository": "https://github.com/SukiSU-Ultra/SukiSU-Ultra.git",
+      "ref": "builtin",
+      "commit": "4bec532dd447e2852aa8932afa768255350c103a",
+      "dir": "KernelSU",
+      "susfs": true,
+      "manager_url": "https://github.com/SukiSU-Nova/SukiSU-Nova/releases",
+      "driver_patches": [
+        {
+          "path": "patches/driver-sukisu-419-compat.patch",
+          "sha256": "796f188f2836f33906940b6e41fb661c37e8bc795d030a6de1dee61be0a03f92"
+        }
+      ]
+    }
+  }
+}

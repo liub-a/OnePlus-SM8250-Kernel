@@ -1,4 +1,4 @@
-name: Standard kernel compile and package
+name: OnePlus SM8250 - Standard Kernel
 
 on:
   workflow_dispatch:

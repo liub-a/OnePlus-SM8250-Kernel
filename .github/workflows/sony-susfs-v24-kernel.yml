@@ -1,0 +1,142 @@
+name: Sony SM8250 - KernelSU + SUSFS v2.4.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "Sony SM8250 target device (pdx203 = Xperia 1 II, pdx206 = Xperia 5 II)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - pdx203
+          - pdx206
+      driver:
+        description: "KernelSU driver variant to build with SUSFS v2.4.0"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - resukisu_main
+          - sukisu
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sony-susfs-v24-kernel.yml'
+      - 'sony-susfs-v24.lock.json'
+      - 'patches-v24/**'
+      - 'scripts/build-sony-susfs-v24.sh'
+      - 'scripts/package-sony-susfs-v24.sh'
+      - 'scripts/package_sony_susfs_v24.py'
+      - 'tests/test_package_sony_susfs_v24.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sony-susfs-v24-kernel-${{ github.ref }}-${{ github.event.inputs.device || 'preflight' }}-${{ github.event.inputs.driver || 'preflight' }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      devices: ${{ steps.matrix.outputs.devices }}
+      drivers: ${{ steps.matrix.outputs.drivers }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Sony SUSFS v2.4.0 scripts, lock, patches, and unit tests
+        run: |
+          bash -n scripts/build-sony-susfs-v24.sh
+          bash -n scripts/package-sony-susfs-v24.sh
+          python3 scripts/package_sony_susfs_v24.py verify-patches
+          python3 -m unittest discover -s tests -p 'test_package_sony_susfs_v24.py' -v
+      - name: Resolve device and driver matrix
+        id: matrix
+        run: |
+          dev_choice="${{ inputs.device || 'all' }}"
+          if [ "$dev_choice" = "all" ]; then
+            echo 'devices=["pdx203","pdx206"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "devices=[\"$dev_choice\"]" >> "$GITHUB_OUTPUT"
+          fi
+          drv_choice="${{ inputs.driver || 'all' }}"
+          if [ "$drv_choice" = "all" ]; then
+            echo 'drivers=["resukisu_main","sukisu"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "drivers=[\"$drv_choice\"]" >> "$GITHUB_OUTPUT"
+          fi
+
+  compile:
+    if: github.event_name == 'workflow_dispatch'
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJson(needs.preflight.outputs.devices) }}
+        driver: ${{ fromJson(needs.preflight.outputs.drivers) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison flex build-essential libssl-dev libelf-dev libncurses-dev \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi lz4 liblz4-dev cpio patch
+      - name: Cache pinned AOSP Clang checkout
+        uses: actions/cache@v4
+        with:
+          path: .build/clang
+          key: aosp-clang-r547379-70a12c4fe88940ab2b0e6d763492dffa2f07e15a
+      - name: Compile Sony ${{ matrix.device }} kernel (${{ matrix.driver }} + SUSFS v2.4.0)
+        run: bash scripts/build-sony-susfs-v24.sh "${{ matrix.device }}" "${{ matrix.driver }}"
+      - name: Package AnyKernel3 and Raw ZIPs (${{ matrix.device }} / ${{ matrix.driver }} + SUSFS v2.4.0)
+        run: bash scripts/package-sony-susfs-v24.sh "${{ matrix.device }}" "${{ matrix.driver }}"
+      - name: Write summary
+        if: always()
+        run: |
+          {
+            echo "### Sony SM8250 (\`${{ matrix.device }}\`) / Driver: \`${{ matrix.driver }}\` (SUSFS v2.4.0)"
+            if [ -f reports/result.txt ]; then
+              echo "- Result: \`$(cat reports/result.txt)\`"
+              echo "- Kernel release: \`$(cat reports/kernel-release.txt 2>/dev/null || echo unknown)\`"
+              echo "- Driver commit: \`$(cat reports/driver-commit.txt 2>/dev/null || echo unknown)\`"
+              if [ -f dist/SHA256SUMS ]; then
+                echo ""
+                echo '```'
+                cat dist/SHA256SUMS
+                echo '```'
+              fi
+            else
+              echo "- Result: FAILED"
+              if [ -f reports/build.log ]; then
+                echo ""
+                echo "Last 80 lines of build.log:"
+                echo '```'
+                tail -n 80 reports/build.log
+                echo '```'
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload kernel packages (${{ matrix.device }} / ${{ matrix.driver }} + SUSFS v2.4.0)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sony-SM8250-${{ matrix.device }}-lineage24-${{ matrix.driver }}-susfs-v2.4.0-kernel
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload diagnostics (${{ matrix.device }} / ${{ matrix.driver }} + SUSFS v2.4.0)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sony-SM8250-${{ matrix.device }}-lineage24-${{ matrix.driver }}-susfs-v2.4.0-diagnostics
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14

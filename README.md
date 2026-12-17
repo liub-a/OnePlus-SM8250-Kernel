@@ -19,16 +19,18 @@
 
 | 工作流文件 / 名称 | 用途 | 参数（`inputs`）与默认值 | CLI 触发示例（`gh`） |
 |---|---|---|---|
-| `.github/workflows/standard-kernel.yml`<br>（`Standard kernel compile and package`） | 标准 LineageOS 24.0 对照基线（不含 KernelSU / SUSFS） | 无参数 | `gh workflow run standard-kernel.yml --ref main` |
-| `.github/workflows/susfs-kernel.yml`<br>（`KernelSU + SUSFS compile and package`） | KernelSU + SUSFS `v2.1.0` 稳态线 | `driver`（必填，默认 `resukisu`）：<br>- `resukisu`：BakaSU/ReSukiSU `v4.2.0-rc3` + SUSFS `v2.1.0`<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.1.0`<br>- `ksun_legacy`：KernelSU-Next-Legacy（不含 SUSFS）<br>- `all`：同时编译以上 3 个变体 | `gh workflow run susfs-kernel.yml --ref main -f driver=resukisu` |
-| `.github/workflows/susfs-v24-kernel.yml`<br>（`KernelSU + SUSFS v2.4.0 compile and package`） | KernelSU + SUSFS `v2.4.0`（含 4.19 `selinux_hide` 与 `priority_uid_filter` 移植线） | `driver`（必填，默认 `all`）：<br>- `resukisu_main`：BakaSU `main@963810b7` + SUSFS `v2.4.0`（推荐）<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.4.0`<br>- `all`：同时编译以上 2 个变体 | `gh workflow run susfs-v24-kernel.yml --ref main -f driver=resukisu_main` |
+| `.github/workflows/standard-kernel.yml`<br>（`OnePlus SM8250 - Standard Kernel`） | 一加 SM8250 标准 LineageOS 24.0 对照基线（不含 KernelSU / SUSFS） | 无参数 | `gh workflow run standard-kernel.yml --ref main` |
+| `.github/workflows/susfs-kernel.yml`<br>（`OnePlus SM8250 - KernelSU + SUSFS v2.1.0`） | 一加 SM8250 KernelSU + SUSFS `v2.1.0` 稳态线 | `driver`（必填，默认 `resukisu`）：<br>- `resukisu`：BakaSU/ReSukiSU `v4.2.0-rc3` + SUSFS `v2.1.0`<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.1.0`<br>- `ksun_legacy`：KernelSU-Next-Legacy（不含 SUSFS）<br>- `all`：同时编译以上 3 个变体 | `gh workflow run susfs-kernel.yml --ref main -f driver=resukisu` |
+| `.github/workflows/susfs-v24-kernel.yml`<br>（`OnePlus SM8250 - KernelSU + SUSFS v2.4.0`） | 一加 SM8250 KernelSU + SUSFS `v2.4.0`（含 4.19 `selinux_hide` 与 `priority_uid_filter` 移植线） | `driver`（必填，默认 `all`）：<br>- `resukisu_main`：BakaSU `main@963810b7` + SUSFS `v2.4.0`（推荐）<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.4.0`<br>- `all`：同时编译以上 2 个变体 | `gh workflow run susfs-v24-kernel.yml --ref main -f driver=resukisu_main` |
+| `.github/workflows/sony-susfs-v24-kernel.yml`<br>（`Sony SM8250 - KernelSU + SUSFS v2.4.0`） | 索尼 SM8250（`pdx203` Xperia 1 II / `pdx206` Xperia 5 II）LineageOS 24.0 KernelSU + SUSFS `v2.4.0` | `device`（必填，默认 `all`：`pdx203` / `pdx206` / `all`）<br>`driver`（必填，默认 `all`：`resukisu_main` / `sukisu` / `all`） | `gh workflow run sony-susfs-v24-kernel.yml --ref main -f device=all -f driver=resukisu_main` |
 
 ## KernelSU + SUSFS 工作流与真机测试状态
 
 除标准对照基线外，仓库另提供两套独立的 KernelSU + SUSFS 编译工作流（均固定 Linux 4.19.325 + Clang r547379）：
 
-- `susfs-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches/`）：SUSFS `v2.1.0` 稳态线。
-- `susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
+- `susfs-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
+- `susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：一加 SM8250 SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
+- `sony-susfs-v24-kernel.yml`（锁表 `sony-susfs-v24.lock.json`，复用补丁 `patches-v24/`）：索尼 SM8250（`LineageOS/android_kernel_sony_sm8250@45794daa`，Linux 4.19.325）SUSFS `v2.4.0` 线，支持 `pdx203`（Xperia 1 II）与 `pdx206`（Xperia 5 II），共用相同 `resukisu_main` / `sukisu` 驱动与对应 Manager APK。
 - 关于内核层可解决哪些风控/环境检测以及与用户态模块、ROM、硬件的边界，详见 [docs/detection-capabilities.md](docs/detection-capabilities.md)。
 
 > **品牌更名说明**：上游 `ReSukiSU/ReSukiSU` 已正式更名为 [`Baka-SU/BakaSU`](https://github.com/Baka-SU/BakaSU)（包名仍为 `com.resukisu.resukisu`，官方发布签名不变；仓库驱动键沿用 `resukisu` / `resukisu_main` 以保持工作流兼容）。
