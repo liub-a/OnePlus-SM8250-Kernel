@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/standard-kernel.yml'
+      - '.github/workflows/oneplus-standard-kernel.yml'
       - 'sources.lock.json'
       - 'scripts/**'
       - 'tests/**'
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: standard-kernel-${{ github.ref }}
+  group: oneplus-standard-kernel-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

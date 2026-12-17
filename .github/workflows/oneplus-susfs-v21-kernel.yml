@@ -1,33 +1,34 @@
-name: OnePlus SM8250 - KernelSU + SUSFS v2.4.0
+name: OnePlus SM8250 - KernelSU + SUSFS v2.1.0
 
 on:
   workflow_dispatch:
     inputs:
       driver:
-        description: "KernelSU driver variant to build with SUSFS v2.4.0"
+        description: "KernelSU driver variant to build (resukisu verified green on 4.19.325)"
         required: true
-        default: "all"
+        default: "resukisu"
         type: choice
         options:
+          - resukisu
           - all
-          - resukisu_main
           - sukisu
+          - ksun_legacy
   push:
     branches: [main]
     paths:
-      - '.github/workflows/susfs-v24-kernel.yml'
-      - 'susfs-v24.lock.json'
-      - 'patches-v24/**'
-      - 'scripts/build-susfs-v24.sh'
-      - 'scripts/package-susfs-v24.sh'
-      - 'scripts/package_susfs_v24.py'
-      - 'tests/test_package_susfs_v24.py'
+      - '.github/workflows/oneplus-susfs-v21-kernel.yml'
+      - 'susfs.lock.json'
+      - 'patches/**'
+      - 'scripts/build-susfs.sh'
+      - 'scripts/package-susfs.sh'
+      - 'scripts/package_susfs.py'
+      - 'tests/test_package_susfs.py'
 
 permissions:
   contents: read
 
 concurrency:
-  group: susfs-v24-kernel-${{ github.ref }}-${{ github.event.inputs.driver || 'preflight' }}
+  group: oneplus-susfs-v21-kernel-${{ github.ref }}-${{ github.event.inputs.driver || 'preflight' }}
   cancel-in-progress: false
 
 jobs:
@@ -38,18 +39,18 @@ jobs:
       drivers: ${{ steps.matrix.outputs.drivers }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate SUSFS v2.4.0 scripts, lock, patches, and unit tests
+      - name: Validate SUSFS scripts, lock, patches, and unit tests
         run: |
-          bash -n scripts/build-susfs-v24.sh
-          bash -n scripts/package-susfs-v24.sh
-          python3 scripts/package_susfs_v24.py verify-patches
-          python3 -m unittest discover -s tests -p 'test_package_susfs_v24.py' -v
+          bash -n scripts/build-susfs.sh
+          bash -n scripts/package-susfs.sh
+          python3 scripts/package_susfs.py verify-patches
+          python3 -m unittest discover -s tests -p 'test_package_susfs.py' -v
       - name: Resolve driver matrix
         id: matrix
         run: |
           choice="${{ inputs.driver || 'all' }}"
           if [ "$choice" = "all" ]; then
-            echo 'drivers=["resukisu_main","sukisu"]' >> "$GITHUB_OUTPUT"
+            echo 'drivers=["resukisu","sukisu","ksun_legacy"]' >> "$GITHUB_OUTPUT"
           else
             echo "drivers=[\"$choice\"]" >> "$GITHUB_OUTPUT"
           fi
@@ -78,15 +79,15 @@ jobs:
         with:
           path: .build/clang
           key: aosp-clang-r547379-70a12c4fe88940ab2b0e6d763492dffa2f07e15a
-      - name: Compile kernel (${{ matrix.driver }} + SUSFS v2.4.0)
-        run: bash scripts/build-susfs-v24.sh "${{ matrix.driver }}"
-      - name: Package AnyKernel3 and Raw ZIPs (${{ matrix.driver }} + SUSFS v2.4.0)
-        run: bash scripts/package-susfs-v24.sh "${{ matrix.driver }}"
+      - name: Compile kernel (${{ matrix.driver }})
+        run: bash scripts/build-susfs.sh "${{ matrix.driver }}"
+      - name: Package AnyKernel3 and Raw ZIPs (${{ matrix.driver }})
+        run: bash scripts/package-susfs.sh "${{ matrix.driver }}"
       - name: Write summary
         if: always()
         run: |
           {
-            echo "### Driver: \`${{ matrix.driver }}\` (SUSFS v2.4.0)"
+            echo "### Driver: \`${{ matrix.driver }}\`"
             if [ -f reports/result.txt ]; then
               echo "- Result: \`$(cat reports/result.txt)\`"
               echo "- Kernel release: \`$(cat reports/kernel-release.txt 2>/dev/null || echo unknown)\`"
@@ -108,18 +109,18 @@ jobs:
               fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload kernel packages (${{ matrix.driver }} + SUSFS v2.4.0)
+      - name: Upload kernel packages (${{ matrix.driver }})
         uses: actions/upload-artifact@v4
         with:
-          name: SM8250-lineage24-${{ matrix.driver }}-susfs-v2.4.0-kernel
+          name: SM8250-lineage24-${{ matrix.driver }}-kernel
           path: dist/*
           if-no-files-found: error
           retention-days: 14
-      - name: Upload diagnostics (${{ matrix.driver }} + SUSFS v2.4.0)
+      - name: Upload diagnostics (${{ matrix.driver }})
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SM8250-lineage24-${{ matrix.driver }}-susfs-v2.4.0-diagnostics
+          name: SM8250-lineage24-${{ matrix.driver }}-diagnostics
           path: reports/
           if-no-files-found: warn
           retention-days: 14

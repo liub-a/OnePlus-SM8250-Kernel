@@ -19,17 +19,17 @@
 
 | 工作流文件 / 名称 | 用途 | 参数（`inputs`）与默认值 | CLI 触发示例（`gh`） |
 |---|---|---|---|
-| `.github/workflows/standard-kernel.yml`<br>（`OnePlus SM8250 - Standard Kernel`） | 一加 SM8250 标准 LineageOS 24.0 对照基线（不含 KernelSU / SUSFS） | 无参数 | `gh workflow run standard-kernel.yml --ref main` |
-| `.github/workflows/susfs-kernel.yml`<br>（`OnePlus SM8250 - KernelSU + SUSFS v2.1.0`） | 一加 SM8250 KernelSU + SUSFS `v2.1.0` 稳态线 | `driver`（必填，默认 `resukisu`）：<br>- `resukisu`：BakaSU/ReSukiSU `v4.2.0-rc3` + SUSFS `v2.1.0`<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.1.0`<br>- `ksun_legacy`：KernelSU-Next-Legacy（不含 SUSFS）<br>- `all`：同时编译以上 3 个变体 | `gh workflow run susfs-kernel.yml --ref main -f driver=resukisu` |
-| `.github/workflows/susfs-v24-kernel.yml`<br>（`OnePlus SM8250 - KernelSU + SUSFS v2.4.0`） | 一加 SM8250 KernelSU + SUSFS `v2.4.0`（含 4.19 `selinux_hide` 与 `priority_uid_filter` 移植线） | `driver`（必填，默认 `all`）：<br>- `resukisu_main`：BakaSU `main@963810b7` + SUSFS `v2.4.0`（推荐）<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.4.0`<br>- `all`：同时编译以上 2 个变体 | `gh workflow run susfs-v24-kernel.yml --ref main -f driver=resukisu_main` |
+| `.github/workflows/oneplus-standard-kernel.yml`<br>（`OnePlus SM8250 - Standard Kernel`） | 一加 SM8250 标准 LineageOS 24.0 对照基线（不含 KernelSU / SUSFS） | 无参数 | `gh workflow run oneplus-standard-kernel.yml --ref main` |
+| `.github/workflows/oneplus-susfs-v21-kernel.yml`<br>（`OnePlus SM8250 - KernelSU + SUSFS v2.1.0`） | 一加 SM8250 KernelSU + SUSFS `v2.1.0` 稳态线 | `driver`（必填，默认 `resukisu`）：<br>- `resukisu`：BakaSU/ReSukiSU `v4.2.0-rc3` + SUSFS `v2.1.0`<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.1.0`<br>- `ksun_legacy`：KernelSU-Next-Legacy（不含 SUSFS）<br>- `all`：同时编译以上 3 个变体 | `gh workflow run oneplus-susfs-v21-kernel.yml --ref main -f driver=resukisu` |
+| `.github/workflows/oneplus-susfs-v24-kernel.yml`<br>（`OnePlus SM8250 - KernelSU + SUSFS v2.4.0`） | 一加 SM8250 KernelSU + SUSFS `v2.4.0`（含 4.19 `selinux_hide` 与 `priority_uid_filter` 移植线） | `driver`（必填，默认 `all`）：<br>- `resukisu_main`：BakaSU `main@963810b7` + SUSFS `v2.4.0`（推荐）<br>- `sukisu`：SukiSU-Nova `v3.0.0` + SUSFS `v2.4.0`<br>- `all`：同时编译以上 2 个变体 | `gh workflow run oneplus-susfs-v24-kernel.yml --ref main -f driver=resukisu_main` |
 | `.github/workflows/sony-susfs-v24-kernel.yml`<br>（`Sony SM8250 - KernelSU + SUSFS v2.4.0`） | 索尼 SM8250（`pdx203` Xperia 1 II / `pdx206` Xperia 5 II）LineageOS 24.0 KernelSU + SUSFS `v2.4.0` | `device`（必填，默认 `all`：`pdx203` / `pdx206` / `all`）<br>`driver`（必填，默认 `all`：`resukisu_main` / `sukisu` / `all`） | `gh workflow run sony-susfs-v24-kernel.yml --ref main -f device=all -f driver=resukisu_main` |
 
 ## KernelSU + SUSFS 工作流与真机测试状态
 
 除标准对照基线外，仓库另提供两套独立的 KernelSU + SUSFS 编译工作流（均固定 Linux 4.19.325 + Clang r547379）：
 
-- `susfs-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
-- `susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：一加 SM8250 SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
+- `oneplus-susfs-v21-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
+- `oneplus-susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：一加 SM8250 SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
 - `sony-susfs-v24-kernel.yml`（锁表 `sony-susfs-v24.lock.json`，复用补丁 `patches-v24/`）：索尼 SM8250（`LineageOS/android_kernel_sony_sm8250@45794daa`，Linux 4.19.325）SUSFS `v2.4.0` 线，支持 `pdx203`（Xperia 1 II）与 `pdx206`（Xperia 5 II），共用相同 `resukisu_main` / `sukisu` 驱动与对应 Manager APK。
 - 关于内核层可解决哪些风控/环境检测以及与用户态模块、ROM、硬件的边界，详见 [docs/detection-capabilities.md](docs/detection-capabilities.md)。
 
@@ -39,11 +39,11 @@
 
 | 工作流 / 驱动键 | 驱动与 SUSFS 版本 | 对应 Manager 版本 / 包名 / UAPI | Manager 获取来源 | 真机测试状态 |
 |---|---|---|---|---|
-| `susfs-kernel.yml` / `resukisu` | **BakaSU（原 ReSukiSU `v4.2.0-rc3@239e1e88`）+ SUSFS `v2.1.0`** | `ReSukiSU v4.2.0-rc3`（`versionCode: 35171`、`uapi: 4`、`com.resukisu.resukisu`，仓库内置 `managers/ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk`） | [Releases `v4.2.0-rc3`](https://github.com/Baka-SU/BakaSU/releases/tag/v4.2.0-rc3) | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0） |
-| `susfs-v24-kernel.yml` / `resukisu_main` | **BakaSU（`main@963810b7`）+ SUSFS `v2.4.0`（含 4.19 `selinux_hide`）** | `BakaSU v4.2.0-rc3-963810b7`（`versionCode: 35309`、`uapi: 6`、`com.resukisu.resukisu`，仓库内置 `managers/BakaSU_v4.2.0-rc3_35309-arm64-v8a-release.apk`；**不可与 `uapi: 4` 旧版 `ksud` 混用**） | [Actions Run `49481745458`](https://github.com/Baka-SU/BakaSU/actions/runs/49481745458)（已归档至 `managers/`） | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0，含 4.19 `selinux_hide`、`priority_uid_filter` 修复、`adbroot` / `shell -> su` 隐藏及全栈模块） |
-| `susfs-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.1.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`；不兼容旧 `com.sukisu.ultra`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
-| `susfs-kernel.yml` / `ksun_legacy` | KernelSU-Next-Legacy（`legacy@e5f5ec99`，不含 SUSFS） | `KernelSU-Next v3.4.2`（`versionCode: 33355`、`com.rifsxd.ksunext`，仓库内置 `managers/KernelSU_Next_v3.4.2_33355-release.apk`） | [KernelSU-Next Releases `v3.4.2`](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | **未真机测试**（仅 CI 编译通过） |
-| `susfs-v24-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.4.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
+| `oneplus-susfs-v21-kernel.yml` / `resukisu` | **BakaSU（原 ReSukiSU `v4.2.0-rc3@239e1e88`）+ SUSFS `v2.1.0`** | `ReSukiSU v4.2.0-rc3`（`versionCode: 35171`、`uapi: 4`、`com.resukisu.resukisu`，仓库内置 `managers/ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk`） | [Releases `v4.2.0-rc3`](https://github.com/Baka-SU/BakaSU/releases/tag/v4.2.0-rc3) | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0） |
+| `oneplus-susfs-v24-kernel.yml` / `resukisu_main` | **BakaSU（`main@963810b7`）+ SUSFS `v2.4.0`（含 4.19 `selinux_hide`）** | `BakaSU v4.2.0-rc3-963810b7`（`versionCode: 35309`、`uapi: 6`、`com.resukisu.resukisu`，仓库内置 `managers/BakaSU_v4.2.0-rc3_35309-arm64-v8a-release.apk`；**不可与 `uapi: 4` 旧版 `ksud` 混用**） | [Actions Run `49481745458`](https://github.com/Baka-SU/BakaSU/actions/runs/49481745458)（已归档至 `managers/`） | **真机通过**（OnePlus 9R `lemonades` / LineageOS 24.0，含 4.19 `selinux_hide`、`priority_uid_filter` 修复、`adbroot` / `shell -> su` 隐藏及全栈模块） |
+| `oneplus-susfs-v21-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.1.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`；不兼容旧 `com.sukisu.ultra`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
+| `oneplus-susfs-v21-kernel.yml` / `ksun_legacy` | KernelSU-Next-Legacy（`legacy@e5f5ec99`，不含 SUSFS） | `KernelSU-Next v3.4.2`（`versionCode: 33355`、`com.rifsxd.ksunext`，仓库内置 `managers/KernelSU_Next_v3.4.2_33355-release.apk`） | [KernelSU-Next Releases `v3.4.2`](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | **未真机测试**（仅 CI 编译通过） |
+| `oneplus-susfs-v24-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.4.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
 
 ### 机型与刷写注意
 
