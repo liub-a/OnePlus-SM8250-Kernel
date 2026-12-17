@@ -23,7 +23,7 @@ def sha256(path):
     return digest.hexdigest()
 
 def load_lock(root=ROOT):
-    lock = json.loads((root / "sources.lock.json").read_text())
+    lock = json.loads((root / "oneplus-standard.lock.json").read_text())
     if set(lock) != {"schema", "kernel", "anykernel3", "toolchain", "devices"} or type(lock["schema"]) is not int or lock["schema"] != 1:
         raise ValueError("Unexpected lock schema")
     sources = {

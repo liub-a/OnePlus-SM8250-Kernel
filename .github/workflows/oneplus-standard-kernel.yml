@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/oneplus-standard-kernel.yml'
-      - 'sources.lock.json'
+      - 'oneplus-standard.lock.json'
       - 'scripts/**'
       - 'tests/**'
 

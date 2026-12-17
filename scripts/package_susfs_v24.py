@@ -62,7 +62,7 @@ def _check_patch_entry(entry: dict) -> None:
 
 
 def load_lock(root: Path = ROOT) -> dict:
-    lock = json.loads((root / "susfs-v24.lock.json").read_text())
+    lock = json.loads((root / "oneplus-susfs-v24.lock.json").read_text())
     expected_top = {"schema", "kernel", "toolchain", "anykernel3", "devices", "susfs", "drivers"}
     if set(lock) != expected_top or type(lock["schema"]) is not int or lock["schema"] != 1:
         raise ValueError("Unexpected susfs-v24 lock schema")

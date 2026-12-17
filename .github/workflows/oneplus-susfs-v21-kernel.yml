@@ -17,7 +17,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/oneplus-susfs-v21-kernel.yml'
-      - 'susfs.lock.json'
+      - 'oneplus-susfs-v21.lock.json'
       - 'patches-v21/**'
       - 'scripts/build-susfs.sh'
       - 'scripts/package-susfs.sh'

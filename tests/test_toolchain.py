@@ -47,7 +47,7 @@ class ToolchainTests(unittest.TestCase):
         self.toolchain["tree"] = self.git("rev-parse", "HEAD:" + self.toolchain["clang"])
 
     def run_cli(self, *args):
-        (self.root / "sources.lock.json").write_text(json.dumps(self.lock))
+        (self.root / "oneplus-standard.lock.json").write_text(json.dumps(self.lock))
         return subprocess.run([sys.executable, str(self.cli), *args], capture_output=True, text=True)
 
     def rejected(self, error):

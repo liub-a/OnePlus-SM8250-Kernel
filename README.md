@@ -1,6 +1,6 @@
 # OnePlus-SM8250-Kernel
 
-一加 SM8250 系列内核构建，提供标准 LineageOS 24.0 基线构建（`sources.lock.json`）以及 KernelSU + SUSFS `v2.1.0` / `v2.4.0` 构建（`susfs.lock.json`、`susfs-v24.lock.json`）。均固定 Linux 4.19.325、源码提交、Clang r547379 的 AOSP 提交和子目录 Git tree 以及 AnyKernel3 提交。构建在联网前验证锁表来源、版本及配置顺序。更新工具链时，先独立核对 [AOSP 指定提交下的目录及 tree](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/70a12c4fe88940ab2b0e6d763492dffa2f07e15a/clang-r547379/)，同时更新锁表的 commit 与 tree。
+SM8250 系列内核构建，提供一加标准 LineageOS 24.0 基线构建（`oneplus-standard.lock.json`）、一加 KernelSU + SUSFS `v2.1.0` / `v2.4.0` 构建（`oneplus-susfs-v21.lock.json`、`oneplus-susfs-v24.lock.json`）以及索尼 SM8250 KernelSU + SUSFS `v2.4.0` 构建（`sony-susfs-v24.lock.json`）。均固定 Linux 4.19.325、源码提交、Clang r547379 的 AOSP 提交和子目录 Git tree 以及 AnyKernel3 提交。构建在联网前验证锁表来源、版本及配置顺序。更新工具链时，先独立核对 [AOSP 指定提交下的目录及 tree](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/70a12c4fe88940ab2b0e6d763492dffa2f07e15a/clang-r547379/)，同时更新锁表的 commit 与 tree。
 
 按固定提交浅取，并通过 blob 过滤和稀疏检出获取指定目录。首次执行编译器前，用磁盘文件、可执行位和符号链接重算 Git 目录树，与锁表及检出提交逐项核对；不回退到系统 Clang。打包再次核对 `reports/toolchain.json`，将来源与 Git 身份写入清单。这不是下载归档的 SHA-256，也不是独立签名证明。离线测试用临时 Git 仓库，不代表 AOSP 实际拉取、完整编译或设备启动通过。
 
@@ -28,8 +28,8 @@
 
 除标准对照基线外，仓库另提供两套独立的 KernelSU + SUSFS 编译工作流（均固定 Linux 4.19.325 + Clang r547379）：
 
-- `oneplus-susfs-v21-kernel.yml`（锁表 `susfs.lock.json`，补丁 `patches-v21/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
-- `oneplus-susfs-v24-kernel.yml`（锁表 `susfs-v24.lock.json`，补丁 `patches-v24/`）：一加 SM8250 SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
+- `oneplus-susfs-v21-kernel.yml`（锁表 `oneplus-susfs-v21.lock.json`，补丁 `patches-v21/`）：一加 SM8250 SUSFS `v2.1.0` 稳态线。
+- `oneplus-susfs-v24-kernel.yml`（锁表 `oneplus-susfs-v24.lock.json`，补丁 `patches-v24/`）：一加 SM8250 SUSFS `v2.4.0`（含 4.19 `selinux_hide`、`priority_uid_filter` 空指针保护修复与 `adbroot` / `shell -> su` 隐藏）。
 - `sony-susfs-v24-kernel.yml`（锁表 `sony-susfs-v24.lock.json`，复用补丁 `patches-v24/`）：索尼 SM8250（`LineageOS/android_kernel_sony_sm8250@45794daa`，Linux 4.19.325）SUSFS `v2.4.0` 线，支持 `pdx203`（Xperia 1 II）与 `pdx206`（Xperia 5 II），共用相同 `resukisu_main` / `sukisu` 驱动与对应 Manager APK。
 - 关于内核层可解决哪些风控/环境检测以及与用户态模块、ROM、硬件的边界，详见 [docs/detection-capabilities.md](docs/detection-capabilities.md)。
 
