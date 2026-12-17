@@ -14,8 +14,8 @@ SM8250 系列内核构建，提供一加标准 LineageOS 24.0 基线构建（`on
 | OnePlus SM8250 | `instantnoodle` | OnePlus 8 | 同上 | `instantnoodle` / `OnePlus8` | 同上 | 未真机测试 |
 | OnePlus SM8250 | `instantnoodlep` | OnePlus 8 Pro | 同上 | `instantnoodlep` / `OnePlus8Pro` | 同上 | 未真机测试 |
 | OnePlus SM8250 | `kebab` | OnePlus 8T | 同上 | `kebab` / `OnePlus8T` | 同上 | 未真机测试 |
-| **Sony SM8250**<br>（`LineageOS/android_kernel_sony_sm8250@45794daa`） | `pdx203` | Sony Xperia 1 II | `vendor/kona-perf_defconfig` + `vendor/edo.config` + `vendor/pdx203.config`（独立 `Image`） | `pdx203` / `XQ-AT51` / `XQ-AT52` / `XQ-AT42` / `XQ-AT72` / `SO-51A` / `SOG01` | `sony-susfs-v24-kernel.yml` | 未真机测试（CI 验证中） |
-| Sony SM8250 | `pdx206` | Sony Xperia 5 II | `vendor/kona-perf_defconfig` + `vendor/edo.config` + `vendor/pdx206.config`（独立 `Image`） | `pdx206` / `XQ-AS52` / `XQ-AS62` / `XQ-AS72` / `XQ-AS42` / `SO-52A` / `SOG02` | `sony-susfs-v24-kernel.yml` | 未真机测试（CI 验证中） |
+| **Sony SM8250**<br>（`LineageOS/android_kernel_sony_sm8250@45794daa`） | `pdx203` | Sony Xperia 1 II | `vendor/kona-perf_defconfig` + `vendor/edo.config` + `vendor/pdx203.config`（独立 `Image`） | `pdx203` / `XQ-AT51` / `XQ-AT52` / `XQ-AT42` / `XQ-AT72` / `SO-51A` / `SOG01` | `sony-susfs-v24-kernel.yml` | 未真机测试（CI 编译通过，Run `49972659508`） |
+| Sony SM8250 | `pdx206` | Sony Xperia 5 II | `vendor/kona-perf_defconfig` + `vendor/edo.config` + `vendor/pdx206.config`（独立 `Image`） | `pdx206` / `XQ-AS52` / `XQ-AS62` / `XQ-AS72` / `XQ-AS42` / `SO-52A` / `SOG02` | `sony-susfs-v24-kernel.yml` | 未真机测试（CI 编译通过，Run `49972659508`） |
 
 > 注意：OnePlus 4 个 SM8250 机型共享同一份 `Image` 与 AK3 包；Sony `pdx203` 与 `pdx206` 因机型配置片（`CONFIG_MACH_SONY_PDX203` / `CONFIG_MACH_SONY_PDX206`）不同，分别产出独立的 `Image` 与 AK3 包，**不可混刷**。
 
@@ -59,8 +59,8 @@ SM8250 系列内核构建，提供一加标准 LineageOS 24.0 基线构建（`on
 | `oneplus-susfs-v21-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.1.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`；不兼容旧 `com.sukisu.ultra`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
 | `oneplus-susfs-v21-kernel.yml` / `ksun_legacy` | KernelSU-Next-Legacy（`legacy@e5f5ec99`，不含 SUSFS） | `KernelSU-Next v3.4.2`（`versionCode: 33355`、`com.rifsxd.ksunext`，仓库内置 `managers/KernelSU_Next_v3.4.2_33355-release.apk`） | [KernelSU-Next Releases `v3.4.2`](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | **未真机测试**（仅 CI 编译通过） |
 | `oneplus-susfs-v24-kernel.yml` / `sukisu` | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.4.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
-| `sony-susfs-v24-kernel.yml` / `resukisu_main`（`pdx203` / `pdx206`） | **BakaSU（`main@963810b7`）+ SUSFS `v2.4.0`** | `BakaSU v4.2.0-rc3-963810b7`（`versionCode: 35309`、`uapi: 6`，仓库内置 `managers/BakaSU_v4.2.0-rc3_35309-arm64-v8a-release.apk`） | [Actions Run `49481745458`](https://github.com/Baka-SU/BakaSU/actions/runs/49481745458)（已归档至 `managers/`） | **未真机测试** |
-| `sony-susfs-v24-kernel.yml` / `sukisu`（`pdx203` / `pdx206`） | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.4.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试** |
+| `sony-susfs-v24-kernel.yml` / `resukisu_main`（`pdx203` / `pdx206`） | **BakaSU（`main@963810b7`）+ SUSFS `v2.4.0`** | `BakaSU v4.2.0-rc3-963810b7`（`versionCode: 35309`、`uapi: 6`，仓库内置 `managers/BakaSU_v4.2.0-rc3_35309-arm64-v8a-release.apk`） | [Actions Run `49481745458`](https://github.com/Baka-SU/BakaSU/actions/runs/49481745458)（已归档至 `managers/`） | **未真机测试**（仅 CI 编译通过） |
+| `sony-susfs-v24-kernel.yml` / `sukisu`（`pdx203` / `pdx206`） | SukiSU-Nova（`builtin@4bec532d`）+ SUSFS `v2.4.0` | `SukiSU-Nova v3.0.0`（`versionCode: 35000`、`com.sukisu.nova`，仓库内置 `managers/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`） | [SukiSU-Ultra Releases `v3.0.0`](https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/tag/v3.0.0) | **未真机测试**（仅 CI 编译通过） |
 
 ### 机型与刷写注意
 
