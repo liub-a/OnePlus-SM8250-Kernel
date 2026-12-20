@@ -47,12 +47,12 @@
   "drivers": {
     "resukisu_main": {
       "name": "ReSukiSU",
-      "repository": "https://github.com/ReSukiSU/ReSukiSU.git",
+      "repository": "https://github.com/Baka-SU/BakaSU.git",
       "ref": "main",
-      "commit": "963810b7a14406599ced98b8d64107921b01a951",
+      "commit": "5a0e8dd6cbfe62690d8060a3c3e98d35fe686eac",
       "dir": "KernelSU",
       "susfs": true,
-      "manager_url": "https://github.com/ReSukiSU/ReSukiSU/releases",
+      "manager_url": "https://github.com/Baka-SU/BakaSU/releases",
       "driver_patches": [
         {
           "path": "patches-v24/driver-resukisu-419-sus-type.patch",
