@@ -20,6 +20,12 @@
     "repository": "https://github.com/osm0sis/AnyKernel3.git",
     "commit": "41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1"
   },
+  "nomount": {
+    "version": "v2.4.0",
+    "repository": "https://github.com/maxsteeel/nomount.git",
+    "ref": "v2.4.0",
+    "commit": "950d2ca6193d26fcd460e39397c31758e04d06ae"
+  },
   "devices": [
     "instantnoodle",
     "instantnoodlep",

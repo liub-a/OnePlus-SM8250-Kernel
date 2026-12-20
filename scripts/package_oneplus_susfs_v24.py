@@ -25,6 +25,7 @@ SUSFS_V24_REQUIRED_CONFIG = (
     "CONFIG_KSU_SUSFS_OPEN_REDIRECT=y",
     "CONFIG_KSU_SUSFS_SUS_MAP=y",
     "CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y",
+    "CONFIG_NOMOUNT=y",
 )
 DEVICE_NAMES = ("instantnoodle", "instantnoodlep", "kebab", "lemonades")
 AK3_DEVICE_NAMES = (
@@ -63,9 +64,20 @@ def _check_patch_entry(entry: dict) -> None:
 
 def load_lock(root: Path = ROOT) -> dict:
     lock = json.loads((root / "oneplus-susfs-v24.lock.json").read_text())
-    expected_top = {"schema", "kernel", "toolchain", "anykernel3", "devices", "susfs", "drivers"}
+    expected_top = {"schema", "kernel", "toolchain", "anykernel3", "nomount", "devices", "susfs", "drivers"}
     if set(lock) != expected_top or type(lock["schema"]) is not int or lock["schema"] != 1:
         raise ValueError("Unexpected susfs-v24 lock schema")
+    nm = lock["nomount"]
+    if (
+        not isinstance(nm, dict)
+        or set(nm) != {"version", "repository", "ref", "commit"}
+        or not isinstance(nm["version"], str)
+        or not isinstance(nm["repository"], str)
+        or not isinstance(nm["ref"], str)
+        or not isinstance(nm["commit"], str)
+        or not HEX40.fullmatch(nm["commit"])
+    ):
+        raise ValueError("Invalid nomount lock entry")
     sources = {
         "kernel": {
             "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",

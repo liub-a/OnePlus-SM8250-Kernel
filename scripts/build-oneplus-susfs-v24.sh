@@ -20,6 +20,9 @@ driver_repo="$(get_lock "drivers.${DRIVER}.repository")"
 driver_ref="$(get_lock "drivers.${DRIVER}.ref")"
 driver_sha="$(get_lock "drivers.${DRIVER}.commit")"
 driver_dir="$(get_lock "drivers.${DRIVER}.dir")"
+nomount_repo="$(get_lock nomount.repository)"
+nomount_ref="$(get_lock nomount.ref)"
+nomount_sha="$(get_lock nomount.commit)"
 
 test "$(uname -s)" = Linux
 test "$(uname -m)" = x86_64
@@ -90,12 +93,28 @@ if ! grep -q 'drivers/kernelsu/Kconfig' .build/kernel/drivers/Kconfig; then
   sed -i '$i source "drivers/kernelsu/Kconfig"' .build/kernel/drivers/Kconfig
 fi
 
-echo "=== [4/6] Applying verified SUSFS v2.4.0 patches ==="
+echo "=== [4/6] Applying verified SUSFS v2.4.0 patches & NoMount built-in ==="
 mapfile -t patch_list <<< "$(get_lock susfs.patches)"
 for p in "${patch_list[@]}"; do
   echo "Applying $p (zero-fuzz)..."
   patch -d .build/kernel -p1 -F 0 -i "$root/$p" | tee -a reports/patch-apply.log
 done
+
+echo "Integrating pinned NoMount (${nomount_ref} @ ${nomount_sha})..."
+git clone --depth=1 --branch "$nomount_ref" "$nomount_repo" .build/kernel/NoMount || {
+  rm -rf .build/kernel/NoMount
+  git clone "$nomount_repo" .build/kernel/NoMount
+}
+git -C .build/kernel/NoMount checkout --detach "$nomount_sha"
+test "$(git -C .build/kernel/NoMount rev-parse HEAD)" = "$nomount_sha"
+git -C .build/kernel/NoMount rev-parse HEAD > reports/nomount-commit.txt
+ln -sfn "../NoMount/kernel/src" .build/kernel/fs/nomount
+if ! grep -q "nomount" .build/kernel/fs/Makefile; then
+  printf '\nobj-$(CONFIG_NOMOUNT) += nomount/\n' >> .build/kernel/fs/Makefile
+fi
+if ! grep -q 'fs/nomount/Kconfig' .build/kernel/fs/Kconfig; then
+  sed -i '$i source "fs/nomount/Kconfig"' .build/kernel/fs/Kconfig
+fi
 
 sed -i 's/ -dirty//g' .build/kernel/scripts/setlocalversion
 git -C .build/kernel diff --stat > reports/kernel-diffstat.txt || true
@@ -120,7 +139,8 @@ if [[ "$DRIVER" = "resukisu_main" ]]; then
     -e KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
     -e KSU_SUSFS_OPEN_REDIRECT \
     -e KSU_SUSFS_SUS_MAP \
-    -e KSU_SUSFS_PRIORITY_UID_FILTER
+    -e KSU_SUSFS_PRIORITY_UID_FILTER \
+    -e NOMOUNT
 elif [[ "$DRIVER" = "sukisu" ]]; then
   scripts/config --file out/.config \
     -e KSU \
@@ -135,7 +155,8 @@ elif [[ "$DRIVER" = "sukisu" ]]; then
     -e KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
     -e KSU_SUSFS_OPEN_REDIRECT \
     -e KSU_SUSFS_SUS_MAP \
-    -e KSU_SUSFS_PRIORITY_UID_FILTER
+    -e KSU_SUSFS_PRIORITY_UID_FILTER \
+    -e NOMOUNT
 else
   echo "Unsupported SUSFS v2.4.0 driver: $DRIVER" >&2
   exit 1
@@ -143,7 +164,7 @@ fi
 
 make "${args[@]}" olddefconfig 2>&1 | tee -a "$root/reports/defconfig.log"
 cp out/.config "$root/reports/kernel.config"
-grep -E 'CONFIG_KSU|CONFIG_KPROBES' out/.config | sort | tee "$root/reports/ksu-config.txt"
+grep -E 'CONFIG_KSU|CONFIG_KPROBES|CONFIG_NOMOUNT' out/.config | sort | tee "$root/reports/ksu-config.txt"
 python3 "$root/scripts/package_oneplus_susfs_v24.py" check-config out/.config --driver "$DRIVER"
 
 echo "=== [6/6] Compiling kernel ==="
