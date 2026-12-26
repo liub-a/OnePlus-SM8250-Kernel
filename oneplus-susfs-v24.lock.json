@@ -81,7 +81,7 @@
         },
         {
           "path": "patches-v24/driver-sukisu-419-selinux-hide.patch",
-          "sha256": "99f8b735ce817eb09e816b75f2db411454b5bfd33bc6741ad1db7f837013ae52"
+          "sha256": "3a85588bff25239587c82991782d1c000014c729d62072283b920618a500c035"
         }
       ]
     }
