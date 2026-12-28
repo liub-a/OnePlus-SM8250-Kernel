@@ -68,9 +68,19 @@ def _check_patch_entry(entry: dict) -> None:
 
 def load_lock(root: Path = ROOT) -> dict:
     lock = json.loads((root / "sony-susfs-v24.lock.json").read_text())
-    expected_top = {"schema", "kernel", "toolchain", "anykernel3", "devices", "susfs", "drivers"}
+    expected_top = {"schema", "kernel", "toolchain", "anykernel3", "baseband_guard", "devices", "susfs", "drivers"}
     if set(lock) != expected_top or type(lock["schema"]) is not int or lock["schema"] != 1:
         raise ValueError("Unexpected sony-susfs-v24 lock schema")
+    bbg = lock["baseband_guard"]
+    if (
+        not isinstance(bbg, dict)
+        or set(bbg) != {"repository", "ref", "commit"}
+        or not isinstance(bbg["repository"], str)
+        or not isinstance(bbg["ref"], str)
+        or not isinstance(bbg["commit"], str)
+        or not HEX40.fullmatch(bbg["commit"])
+    ):
+        raise ValueError("Invalid baseband_guard lock entry")
     sources = {
         "kernel": {
             "repository": "https://github.com/LineageOS/android_kernel_sony_sm8250.git",

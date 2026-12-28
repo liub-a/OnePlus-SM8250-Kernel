@@ -23,6 +23,9 @@ driver_repo="$(get_lock "drivers.${DRIVER}.repository")"
 driver_ref="$(get_lock "drivers.${DRIVER}.ref")"
 driver_sha="$(get_lock "drivers.${DRIVER}.commit")"
 driver_dir="$(get_lock "drivers.${DRIVER}.dir")"
+bbg_repo="$(get_lock baseband_guard.repository)"
+bbg_ref="$(get_lock baseband_guard.ref)"
+bbg_sha="$(get_lock baseband_guard.commit)"
 
 test "$(uname -s)" = Linux
 test "$(uname -m)" = x86_64
@@ -101,6 +104,30 @@ for p in "${patch_list[@]}"; do
   patch -d .build/kernel -p1 -F 0 -i "$root/$p" | tee -a reports/patch-apply.log
 done
 
+echo "Integrating pinned Baseband-guard (${bbg_ref} @ ${bbg_sha})..."
+git clone --single-branch --branch "$bbg_ref" "$bbg_repo" .build/kernel/Baseband-guard || {
+  rm -rf .build/kernel/Baseband-guard
+  git clone "$bbg_repo" .build/kernel/Baseband-guard
+}
+git -C .build/kernel/Baseband-guard checkout --detach "$bbg_sha"
+test "$(git -C .build/kernel/Baseband-guard rev-parse HEAD)" = "$bbg_sha"
+git -C .build/kernel/Baseband-guard rev-parse HEAD > reports/bbg-commit.txt
+ln -sfn "../Baseband-guard" .build/kernel/security/baseband-guard
+if ! grep -q "baseband-guard" .build/kernel/security/Makefile; then
+  printf '\nobj-$(CONFIG_BBG) += baseband-guard/\n' >> .build/kernel/security/Makefile
+fi
+if ! grep -q 'security/baseband-guard/Kconfig' .build/kernel/security/Kconfig; then
+  awk '
+    { a[NR]=$0 } END {
+      last=0; for(i=1;i<=NR;i++) if(a[i] ~ /^endmenu[[:space:]]*$/) last=i;
+      for(i=1;i<=NR;i++) {
+        if(i==last) print "source \"security/baseband-guard/Kconfig\"";
+        print a[i];
+      }
+    }' .build/kernel/security/Kconfig > .build/kernel/security/Kconfig.tmp
+  mv .build/kernel/security/Kconfig.tmp .build/kernel/security/Kconfig
+fi
+
 sed -i 's/ -dirty//g' .build/kernel/scripts/setlocalversion
 git -C .build/kernel diff --stat > reports/kernel-diffstat.txt || true
 
@@ -145,9 +172,47 @@ else
   exit 1
 fi
 
+scripts/config --file out/.config \
+  -e TCP_CONG_ADVANCED \
+  -e TCP_CONG_CUBIC \
+  -e TCP_CONG_BBR \
+  -e NET_SCH_FQ \
+  -d DEFAULT_CUBIC \
+  -e DEFAULT_BBR \
+  --set-str DEFAULT_TCP_CONG "bbr" \
+  -e IP_SET \
+  -e IP_SET_BITMAP_IP \
+  -e IP_SET_BITMAP_IPMAC \
+  -e IP_SET_BITMAP_PORT \
+  -e IP_SET_HASH_IP \
+  -e IP_SET_HASH_IPMARK \
+  -e IP_SET_HASH_IPPORT \
+  -e IP_SET_HASH_IPPORTIP \
+  -e IP_SET_HASH_IPPORTNET \
+  -e IP_SET_HASH_IPMAC \
+  -e IP_SET_HASH_MAC \
+  -e IP_SET_HASH_NET \
+  -e IP_SET_HASH_NETNET \
+  -e IP_SET_HASH_NETPORT \
+  -e IP_SET_HASH_NETPORTNET \
+  -e IP_SET_HASH_NETIFACE \
+  -e IP_SET_LIST_SET \
+  -e NETFILTER_XT_SET \
+  -e NF_NAT_IPV6 \
+  -e IP6_NF_NAT \
+  -e IP6_NF_TARGET_MASQUERADE \
+  -e NF_NAT_MASQUERADE_IPV6 \
+  -e NETFILTER_XT_TARGET_HL \
+  -e IP_NF_TARGET_TTL \
+  -e IP6_NF_TARGET_HL \
+  -e BBG \
+  -d BBG_BLOCK_BOOT \
+  -d BBG_BLOCK_RECOVERY \
+  --set-str LSM "lockdown,yama,loadpin,safesetid,integrity,selinux,smack,tomoyo,apparmor,bpf,baseband_guard"
+
 make "${args[@]}" olddefconfig 2>&1 | tee -a "$root/reports/defconfig.log"
 cp out/.config "$root/reports/kernel.config"
-grep -E 'CONFIG_KSU|CONFIG_KPROBES|CONFIG_ARCH_SONY_EDO|CONFIG_MACH_SONY_' out/.config | sort | tee "$root/reports/ksu-config.txt"
+grep -E 'CONFIG_KSU|CONFIG_KPROBES|CONFIG_ARCH_SONY_EDO|CONFIG_MACH_SONY_|CONFIG_TCP_CONG|CONFIG_DEFAULT_TCP_CONG|CONFIG_NET_SCH_FQ|CONFIG_IP_SET|CONFIG_NETFILTER_XT_SET|CONFIG_NF_NAT_IPV6|CONFIG_IP6_NF_NAT|CONFIG_IP6_NF_TARGET_MASQUERADE|CONFIG_NETFILTER_XT_TARGET_HL|CONFIG_IP_NF_TARGET_TTL|CONFIG_IP6_NF_TARGET_HL|CONFIG_BBG|CONFIG_LSM=' out/.config | sort | tee "$root/reports/ksu-config.txt"
 python3 "$root/scripts/package_sony_susfs_v24.py" check-config out/.config --device "$DEVICE" --driver "$DRIVER"
 
 echo "=== [6/6] Compiling Sony ${DEVICE} kernel ==="

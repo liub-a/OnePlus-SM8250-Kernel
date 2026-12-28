@@ -3,7 +3,7 @@
   "kernel": {
     "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",
     "branch": "lineage-24.0",
-    "commit": "9a15643e7397578ccbc356a20e9cc25c02e114f6",
+    "commit": "592f8d58a29f3691ea332d493806ff58c3075501",
     "version": "4.19.325",
     "defconfigs": [
       "vendor/kona-perf_defconfig",
@@ -25,6 +25,11 @@
     "repository": "https://github.com/maxsteeel/nomount.git",
     "ref": "v2.4.0",
     "commit": "950d2ca6193d26fcd460e39397c31758e04d06ae"
+  },
+  "baseband_guard": {
+    "repository": "https://github.com/vc-teahouse/Baseband-guard.git",
+    "ref": "main",
+    "commit": "48d9fdea643bcb41d204541400e9d8656b97a54f"
   },
   "devices": [
     "instantnoodle",

@@ -64,7 +64,7 @@ def _check_patch_entry(entry: dict) -> None:
 
 def load_lock(root: Path = ROOT) -> dict:
     lock = json.loads((root / "oneplus-susfs-v24.lock.json").read_text())
-    expected_top = {"schema", "kernel", "toolchain", "anykernel3", "nomount", "devices", "susfs", "drivers"}
+    expected_top = {"schema", "kernel", "toolchain", "anykernel3", "nomount", "baseband_guard", "devices", "susfs", "drivers"}
     if set(lock) != expected_top or type(lock["schema"]) is not int or lock["schema"] != 1:
         raise ValueError("Unexpected susfs-v24 lock schema")
     nm = lock["nomount"]
@@ -78,6 +78,16 @@ def load_lock(root: Path = ROOT) -> dict:
         or not HEX40.fullmatch(nm["commit"])
     ):
         raise ValueError("Invalid nomount lock entry")
+    bbg = lock["baseband_guard"]
+    if (
+        not isinstance(bbg, dict)
+        or set(bbg) != {"repository", "ref", "commit"}
+        or not isinstance(bbg["repository"], str)
+        or not isinstance(bbg["ref"], str)
+        or not isinstance(bbg["commit"], str)
+        or not HEX40.fullmatch(bbg["commit"])
+    ):
+        raise ValueError("Invalid baseband_guard lock entry")
     sources = {
         "kernel": {
             "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8250.git",

@@ -20,6 +20,11 @@
     "repository": "https://github.com/osm0sis/AnyKernel3.git",
     "commit": "41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1"
   },
+  "baseband_guard": {
+    "repository": "https://github.com/vc-teahouse/Baseband-guard.git",
+    "ref": "main",
+    "commit": "48d9fdea643bcb41d204541400e9d8656b97a54f"
+  },
   "devices": {
     "pdx203": {
       "name": "Xperia 1 II",
